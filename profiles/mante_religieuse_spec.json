@@ -1,0 +1,464 @@
+{
+ "$comment": "Single source of truth for ManteReligieuse (same schema as FourmiRousse). Legs 2,3 walk (diagonal gait); legs 1 are raptorial scythes held folded, driven by Attack/idle sway.",
+ "species": "ManteReligieuse",
+ "category": "terrestre",
+ "bodyLengthStuds": 4.2,
+ "forward": "-Z",
+ "capabilities": {
+  "canFly": true,
+  "canClimb": true,
+  "canSwim": false,
+  "walksOnWater": false,
+  "legCount": 6,
+  "walkingLegs": 4,
+  "raptorialLegs": [
+   "Leg_L1",
+   "Leg_R1"
+  ],
+  "wings": 2
+ },
+ "bones": [
+  {
+   "name": "HumanoidRootPart",
+   "parent": null
+  },
+  {
+   "name": "Thorax",
+   "parent": "HumanoidRootPart",
+   "limits": {
+    "pitch": [
+     -25,
+     25
+    ],
+    "roll": [
+     -25,
+     25
+    ],
+    "yaw": [
+     -15,
+     15
+    ]
+   }
+  },
+  {
+   "name": "Prothorax",
+   "parent": "Thorax",
+   "limits": {
+    "pitch": [
+     -12,
+     15
+    ],
+    "yaw": [
+     -10,
+     10
+    ],
+    "roll": [
+     -6,
+     6
+    ]
+   }
+  },
+  {
+   "name": "Head",
+   "parent": "Prothorax",
+   "limits": {
+    "pitch": [
+     -20,
+     25
+    ],
+    "yaw": [
+     -35,
+     35
+    ],
+    "roll": [
+     -15,
+     15
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_1",
+   "parent": "Thorax",
+   "limits": {
+    "pitch": [
+     -40,
+     40
+    ],
+    "yaw": [
+     -25,
+     25
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_2",
+   "parent": "Abdomen_1",
+   "limits": {
+    "pitch": [
+     -50,
+     50
+    ],
+    "yaw": [
+     -30,
+     30
+    ]
+   }
+  },
+  {
+   "name": "Wing_L_1",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Wing_R_1",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_L1_Coxa",
+   "parent": "Prothorax"
+  },
+  {
+   "name": "Leg_L1_Femur",
+   "parent": "Leg_L1_Coxa"
+  },
+  {
+   "name": "Leg_L1_Tibia",
+   "parent": "Leg_L1_Femur"
+  },
+  {
+   "name": "Leg_L1_Tarsus",
+   "parent": "Leg_L1_Tibia"
+  },
+  {
+   "name": "Leg_R1_Coxa",
+   "parent": "Prothorax"
+  },
+  {
+   "name": "Leg_R1_Femur",
+   "parent": "Leg_R1_Coxa"
+  },
+  {
+   "name": "Leg_R1_Tibia",
+   "parent": "Leg_R1_Femur"
+  },
+  {
+   "name": "Leg_R1_Tarsus",
+   "parent": "Leg_R1_Tibia"
+  },
+  {
+   "name": "Leg_L2_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_L2_Femur",
+   "parent": "Leg_L2_Coxa"
+  },
+  {
+   "name": "Leg_L2_Tibia",
+   "parent": "Leg_L2_Femur"
+  },
+  {
+   "name": "Leg_L2_Tarsus",
+   "parent": "Leg_L2_Tibia"
+  },
+  {
+   "name": "Leg_R2_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_R2_Femur",
+   "parent": "Leg_R2_Coxa"
+  },
+  {
+   "name": "Leg_R2_Tibia",
+   "parent": "Leg_R2_Femur"
+  },
+  {
+   "name": "Leg_R2_Tarsus",
+   "parent": "Leg_R2_Tibia"
+  },
+  {
+   "name": "Leg_L3_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_L3_Femur",
+   "parent": "Leg_L3_Coxa"
+  },
+  {
+   "name": "Leg_L3_Tibia",
+   "parent": "Leg_L3_Femur"
+  },
+  {
+   "name": "Leg_L3_Tarsus",
+   "parent": "Leg_L3_Tibia"
+  },
+  {
+   "name": "Leg_R3_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_R3_Femur",
+   "parent": "Leg_R3_Coxa"
+  },
+  {
+   "name": "Leg_R3_Tibia",
+   "parent": "Leg_R3_Femur"
+  },
+  {
+   "name": "Leg_R3_Tarsus",
+   "parent": "Leg_R3_Tibia"
+  },
+  {
+   "name": "Antenna_L_1",
+   "parent": "Head"
+  },
+  {
+   "name": "Antenna_L_2",
+   "parent": "Antenna_L_1"
+  },
+  {
+   "name": "Antenna_R_1",
+   "parent": "Head"
+  },
+  {
+   "name": "Antenna_R_2",
+   "parent": "Antenna_R_1"
+  }
+ ],
+ "legs": {
+  "$comment": "Legs 2..3 = mid/hind walking legs. Leg 1 = raptorial: Coxa/Femur/Tibia(+spines)/Tarsus, folded at rest.",
+  "indices": [
+   1,
+   2,
+   3
+  ],
+  "sides": [
+   "L",
+   "R"
+  ],
+  "segments": [
+   {
+    "name": "Coxa",
+    "parent": "Thorax",
+    "pivot": "hip on thorax flank",
+    "limits": {
+     "yaw": [
+      -35,
+      35
+     ],
+     "pitch": [
+      -25,
+      30
+     ]
+    }
+   },
+   {
+    "name": "Femur",
+    "parent": "Coxa",
+    "pivot": "coxa/femur joint",
+    "limits": {
+     "pitch": [
+      -55,
+      75
+     ]
+    }
+   },
+   {
+    "name": "Tibia",
+    "parent": "Femur",
+    "pivot": "knee",
+    "limits": {
+     "pitch": [
+      -5,
+      135
+     ]
+    }
+   },
+   {
+    "name": "Tarsus",
+    "parent": "Tibia",
+    "pivot": "ankle",
+    "limits": {
+     "pitch": [
+      -45,
+      45
+     ]
+    }
+   }
+  ],
+  "ikEndEffector": "Tarsus tip (attachment Leg_<side><n>_IKTarget at claw tip); pole attachment Leg_<side><n>_IKPole above the knee, dorsal side"
+ },
+ "gait": {
+  "type": "diagonal",
+  "groups": [
+   [
+    "Leg_L2",
+    "Leg_R3"
+   ],
+   [
+    "Leg_R2",
+    "Leg_L3"
+   ]
+  ],
+  "walk": {
+   "cycleSeconds": 0.9,
+   "dutyFactor": 0.66,
+   "stepLengthStuds": 1.5,
+   "liftHeightStuds": 0.55
+  },
+  "run": {
+   "cycleSeconds": 0.5,
+   "dutyFactor": 0.58,
+   "stepLengthStuds": 2.2,
+   "liftHeightStuds": 0.65
+  },
+  "bodyTilt": {
+   "followGroundNormal": true,
+   "maxPitchDeg": 30,
+   "maxRollDeg": 25,
+   "smoothing": 10
+  },
+  "bodyBob": {
+   "amplitudeStuds": 0.05,
+   "perCycle": 2
+  }
+ },
+ "springs": {
+  "$comment": "Semi-implicit springs on local rotation. stiffness (1/s^2), damping (1/s). windSusceptibility 0..1 scales wind force (light = high).",
+  "Antenna_L_1": {
+   "stiffness": 55,
+   "damping": 6,
+   "windSusceptibility": 0.6,
+   "lagFromHead": true
+  },
+  "Antenna_L_2": {
+   "stiffness": 38,
+   "damping": 4,
+   "windSusceptibility": 0.9,
+   "lagFromHead": true
+  },
+  "Antenna_R_1": {
+   "stiffness": 55,
+   "damping": 6,
+   "windSusceptibility": 0.6,
+   "lagFromHead": true
+  },
+  "Antenna_R_2": {
+   "stiffness": 38,
+   "damping": 4,
+   "windSusceptibility": 0.9,
+   "lagFromHead": true
+  },
+  "Prothorax": {
+   "stiffness": 40,
+   "damping": 6,
+   "windSusceptibility": 0.2,
+   "lagFromThorax": true
+  },
+  "Abdomen_1": {
+   "stiffness": 60,
+   "damping": 9,
+   "windSusceptibility": 0.4,
+   "lagFromThorax": true
+  },
+  "Abdomen_2": {
+   "stiffness": 40,
+   "damping": 6,
+   "windSusceptibility": 0.5,
+   "lagFromThorax": true
+  },
+  "Wing_L_1": {
+   "stiffness": 60,
+   "damping": 5,
+   "windSusceptibility": 0.8,
+   "lagFromThorax": true
+  },
+  "Wing_R_1": {
+   "stiffness": 60,
+   "damping": 5,
+   "windSusceptibility": 0.8,
+   "lagFromThorax": true
+  }
+ },
+ "environment": {
+  "massClass": "medium",
+  "wind": {
+   "bodyDriftStuds": 0.0,
+   "crouchAboveSpeed": 18,
+   "note": "Light slender body: antennae, prothorax and folded wings flex; legs brace above crouchAboveSpeed."
+  },
+  "water": {
+   "buoyancy": "sinks-slowly",
+   "swimPosture": "clings to the surface, legs paddle slowly, scythes raised",
+   "enterBlendSeconds": 0.5,
+   "exitBlendSeconds": 0.4,
+   "floatBones": [
+    "Thorax",
+    "Abdomen_1",
+    "Abdomen_2"
+   ],
+   "undulateBones": [
+    "Abdomen_1",
+    "Abdomen_2"
+   ],
+   "undulationHz": 1.0
+  },
+  "cold": {
+   "crouchLowerStuds": 0.12,
+   "speedScale": 0.6,
+   "trembleHz": 14,
+   "trembleDeg": 1.5
+  },
+  "rainSnow": "same crouch as cold, antennae lowered"
+ },
+ "states": [
+  "Idle",
+  "Walk",
+  "Run",
+  "Jump",
+  "Fall",
+  "Land",
+  "Climb",
+  "Takeoff",
+  "Hover",
+  "Fly",
+  "Attack",
+  "Damage",
+  "Death",
+  "Moult",
+  "Hatch"
+ ],
+ "stateNotes": {
+  "Idle": "sway: Prothorax +-4 deg at 0.3 Hz, Head tracks, scythes folded, antennae wander",
+  "Attack": "scythe strike: Femur 70 deg then Tibia snaps shut; Prothorax pitch -25",
+  "Death": "legs curl, body rolls",
+  "Moult / Hatch": "pose-cued, springs relaxed"
+ },
+ "headClearanceRadiusStuds": 0.9,
+ "flight": {
+  "always": false,
+  "takeoffSpeedStuds": 3.0,
+  "cruiseSpeedStuds": 3.2,
+  "boostMultiplier": 1.7,
+  "turnRateDeg": 110,
+  "hoverHeightStuds": 1.6,
+  "climbSpeedStuds": 2.2,
+  "maxPitchDeg": 20,
+  "maxBankDeg": 30,
+  "flapHz": 12,
+  "flapAmplitudeDeg": 30,
+  "flapOffsetDeg": 50,
+  "note": "Space takes off: the folded wing plates open (hinged on the back) and flap; hold C/Ctrl to descend and land."
+ },
+ "stateBlendSeconds": {
+  "default": 0.15,
+  "Idle->Walk": 0.2,
+  "Walk->Run": 0.25,
+  "Walk->Swim": 0.35,
+  "Swim->Walk": 0.3,
+  "->Damage": 0.05,
+  "->Death": 0.1,
+  "Moult": 0.4,
+  "Hatch": 0.4
+ }
+}

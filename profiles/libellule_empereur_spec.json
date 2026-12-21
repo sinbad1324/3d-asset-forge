@@ -1,0 +1,481 @@
+{
+ "$comment": "Single source of truth for LibelluleEmpereur (same schema as FourmiRousse). Legs are tucked under the thorax (grasping only, never walked). 4 independent wings.",
+ "species": "LibelluleEmpereur",
+ "category": "volant",
+ "bodyLengthStuds": 3.4,
+ "forward": "-Z",
+ "capabilities": {
+  "canFly": true,
+  "canClimb": false,
+  "canSwim": false,
+  "walksOnWater": false,
+  "legCount": 6,
+  "walkingLegs": 0,
+  "raptorialLegs": [],
+  "wings": 4
+ },
+ "bones": [
+  {
+   "name": "HumanoidRootPart",
+   "parent": null
+  },
+  {
+   "name": "Thorax",
+   "parent": "HumanoidRootPart",
+   "limits": {
+    "pitch": [
+     -35,
+     35
+    ],
+    "roll": [
+     -45,
+     45
+    ],
+    "yaw": [
+     -25,
+     25
+    ]
+   }
+  },
+  {
+   "name": "Head",
+   "parent": "Thorax",
+   "limits": {
+    "pitch": [
+     -40,
+     40
+    ],
+    "yaw": [
+     -70,
+     70
+    ],
+    "roll": [
+     -25,
+     25
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_1",
+   "parent": "Thorax",
+   "limits": {
+    "pitch": [
+     -25,
+     25
+    ],
+    "yaw": [
+     -18,
+     18
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_2",
+   "parent": "Abdomen_1",
+   "limits": {
+    "pitch": [
+     -25,
+     25
+    ],
+    "yaw": [
+     -18,
+     18
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_3",
+   "parent": "Abdomen_2",
+   "limits": {
+    "pitch": [
+     -25,
+     25
+    ],
+    "yaw": [
+     -18,
+     18
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_4",
+   "parent": "Abdomen_3",
+   "limits": {
+    "pitch": [
+     -25,
+     25
+    ],
+    "yaw": [
+     -18,
+     18
+    ]
+   }
+  },
+  {
+   "name": "Abdomen_5",
+   "parent": "Abdomen_4",
+   "limits": {
+    "pitch": [
+     -25,
+     25
+    ],
+    "yaw": [
+     -18,
+     18
+    ]
+   }
+  },
+  {
+   "name": "Wing_L_1",
+   "parent": "Thorax",
+   "limits": {
+    "flap": [
+     -70,
+     70
+    ],
+    "sweep": [
+     -25,
+     25
+    ],
+    "pitch": [
+     -30,
+     30
+    ]
+   }
+  },
+  {
+   "name": "Wing_L_2",
+   "parent": "Thorax",
+   "limits": {
+    "flap": [
+     -70,
+     70
+    ],
+    "sweep": [
+     -25,
+     25
+    ],
+    "pitch": [
+     -30,
+     30
+    ]
+   }
+  },
+  {
+   "name": "Wing_R_1",
+   "parent": "Thorax",
+   "limits": {
+    "flap": [
+     -70,
+     70
+    ],
+    "sweep": [
+     -25,
+     25
+    ],
+    "pitch": [
+     -30,
+     30
+    ]
+   }
+  },
+  {
+   "name": "Wing_R_2",
+   "parent": "Thorax",
+   "limits": {
+    "flap": [
+     -70,
+     70
+    ],
+    "sweep": [
+     -25,
+     25
+    ],
+    "pitch": [
+     -30,
+     30
+    ]
+   }
+  },
+  {
+   "name": "Leg_L1_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_L1_Femur",
+   "parent": "Leg_L1_Coxa"
+  },
+  {
+   "name": "Leg_L1_Tibia",
+   "parent": "Leg_L1_Femur"
+  },
+  {
+   "name": "Leg_L1_Tarsus",
+   "parent": "Leg_L1_Tibia"
+  },
+  {
+   "name": "Leg_R1_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_R1_Femur",
+   "parent": "Leg_R1_Coxa"
+  },
+  {
+   "name": "Leg_R1_Tibia",
+   "parent": "Leg_R1_Femur"
+  },
+  {
+   "name": "Leg_R1_Tarsus",
+   "parent": "Leg_R1_Tibia"
+  },
+  {
+   "name": "Leg_L2_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_L2_Femur",
+   "parent": "Leg_L2_Coxa"
+  },
+  {
+   "name": "Leg_L2_Tibia",
+   "parent": "Leg_L2_Femur"
+  },
+  {
+   "name": "Leg_L2_Tarsus",
+   "parent": "Leg_L2_Tibia"
+  },
+  {
+   "name": "Leg_R2_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_R2_Femur",
+   "parent": "Leg_R2_Coxa"
+  },
+  {
+   "name": "Leg_R2_Tibia",
+   "parent": "Leg_R2_Femur"
+  },
+  {
+   "name": "Leg_R2_Tarsus",
+   "parent": "Leg_R2_Tibia"
+  },
+  {
+   "name": "Leg_L3_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_L3_Femur",
+   "parent": "Leg_L3_Coxa"
+  },
+  {
+   "name": "Leg_L3_Tibia",
+   "parent": "Leg_L3_Femur"
+  },
+  {
+   "name": "Leg_L3_Tarsus",
+   "parent": "Leg_L3_Tibia"
+  },
+  {
+   "name": "Leg_R3_Coxa",
+   "parent": "Thorax"
+  },
+  {
+   "name": "Leg_R3_Femur",
+   "parent": "Leg_R3_Coxa"
+  },
+  {
+   "name": "Leg_R3_Tibia",
+   "parent": "Leg_R3_Femur"
+  },
+  {
+   "name": "Leg_R3_Tarsus",
+   "parent": "Leg_R3_Tibia"
+  }
+ ],
+ "legs": {
+  "$comment": "Six tucked grasping legs (Coxa/Femur/Tibia/Tarsus) kept for the shared naming scheme; they relax to rest and dangle slightly (springs).",
+  "indices": [
+   1,
+   2,
+   3
+  ],
+  "sides": [
+   "L",
+   "R"
+  ],
+  "segments": [
+   {
+    "name": "Coxa",
+    "parent": "Thorax",
+    "pivot": "hip on thorax flank",
+    "limits": {
+     "yaw": [
+      -35,
+      35
+     ],
+     "pitch": [
+      -25,
+      30
+     ]
+    }
+   },
+   {
+    "name": "Femur",
+    "parent": "Coxa",
+    "pivot": "coxa/femur joint",
+    "limits": {
+     "pitch": [
+      -55,
+      75
+     ]
+    }
+   },
+   {
+    "name": "Tibia",
+    "parent": "Femur",
+    "pivot": "knee",
+    "limits": {
+     "pitch": [
+      -5,
+      135
+     ]
+    }
+   },
+   {
+    "name": "Tarsus",
+    "parent": "Tibia",
+    "pivot": "ankle",
+    "limits": {
+     "pitch": [
+      -45,
+      45
+     ]
+    }
+   }
+  ],
+  "ikEndEffector": "Tarsus tip (attachment Leg_<side><n>_IKTarget at claw tip); pole attachment Leg_<side><n>_IKPole above the knee, dorsal side"
+ },
+ "gait": {
+  "type": "none",
+  "groups": []
+ },
+ "springs": {
+  "$comment": "Semi-implicit springs on local rotation. stiffness (1/s^2), damping (1/s). windSusceptibility 0..1 scales wind force (light = high).",
+  "Abdomen_1": {
+   "stiffness": 27,
+   "damping": 4.5,
+   "windSusceptibility": 0.3,
+   "lagFromThorax": true
+  },
+  "Abdomen_2": {
+   "stiffness": 24,
+   "damping": 4.5,
+   "windSusceptibility": 0.3,
+   "lagFromThorax": true
+  },
+  "Abdomen_3": {
+   "stiffness": 21,
+   "damping": 4.5,
+   "windSusceptibility": 0.3,
+   "lagFromThorax": true
+  },
+  "Abdomen_4": {
+   "stiffness": 18,
+   "damping": 4.5,
+   "windSusceptibility": 0.3,
+   "lagFromThorax": true
+  },
+  "Abdomen_5": {
+   "stiffness": 15,
+   "damping": 4.5,
+   "windSusceptibility": 0.3,
+   "lagFromThorax": true
+  },
+  "Head": {
+   "stiffness": 70,
+   "damping": 8,
+   "windSusceptibility": 0.1,
+   "lagFromThorax": true
+  }
+ },
+ "environment": {
+  "massClass": "very-light",
+  "wind": {
+   "bodyDriftStuds": 1.2,
+   "crouchAboveSpeed": 99,
+   "note": "Very light: strong gusts push the flight path; abdomen trails and flexes."
+  },
+  "water": {
+   "buoyancy": "floats-surface",
+   "swimPosture": "wings flat on the water, abdomen trailing; cannot take off while soaked",
+   "enterBlendSeconds": 0.3,
+   "exitBlendSeconds": 0.5,
+   "floatBones": [
+    "Thorax",
+    "Abdomen_1",
+    "Abdomen_2"
+   ],
+   "undulateBones": [
+    "Abdomen_3",
+    "Abdomen_4",
+    "Abdomen_5"
+   ],
+   "undulationHz": 2.0
+  },
+  "cold": {
+   "crouchLowerStuds": 0.12,
+   "speedScale": 0.6,
+   "trembleHz": 14,
+   "trembleDeg": 1.5
+  },
+  "rainSnow": "same crouch as cold, antennae lowered"
+ },
+ "states": [
+  "Idle",
+  "Hover",
+  "Cruise",
+  "Dash",
+  "Climb",
+  "Dive",
+  "Land",
+  "Perch",
+  "Attack",
+  "Damage",
+  "Death",
+  "Moult",
+  "Hatch"
+ ],
+ "stateBlendSeconds": {
+  "default": 0.15,
+  "Idle->Walk": 0.2,
+  "Walk->Run": 0.25,
+  "Walk->Swim": 0.35,
+  "Swim->Walk": 0.3,
+  "->Damage": 0.05,
+  "->Death": 0.1,
+  "Moult": 0.4,
+  "Hatch": 0.4
+ },
+ "stateNotes": {
+  "Hover": "wings 22 Hz small amplitude, abdomen drops 8 deg",
+  "Dash": "boost: pitch -20, wings sweep back, abdomen straight",
+  "Perch": "wings spread flat, legs grip",
+  "Death": "wings stop mid-beat, spiral fall"
+ },
+ "flight": {
+  "always": true,
+  "cruiseSpeedStuds": 4.5,
+  "boostMultiplier": 2.0,
+  "turnRateDeg": 120,
+  "hoverHeightStuds": 1.4,
+  "climbSpeedStuds": 3.0,
+  "maxPitchDeg": 22,
+  "maxBankDeg": 40,
+  "flapHz": 18,
+  "flapAmplitudeDeg": 26,
+  "flapOffsetDeg": 6,
+  "note": "Fore/hind wing pairs beat in antiphase; can hover, dash, strafe and bank."
+ }
+}

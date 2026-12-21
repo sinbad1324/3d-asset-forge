@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spider 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #eef1f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #status {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #2c3648;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(24, 39, 75, 0.1);
+      backdrop-filter: blur(6px);
+      max-width: min(520px, 90vw);
+      text-align: center;
+      z-index: 20;
+    }
+    #status.error {
+      background: rgba(254, 242, 242, 0.96);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    #status.hidden { display: none; }
+
+    #help {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      color: #2c3648;
+      font-size: 13px;
+      line-height: 1.4;
+      box-shadow: 0 2px 12px rgba(24, 39, 75, 0.08);
+      backdrop-filter: blur(6px);
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #help .sub {
+      display: block;
+      font-size: 11px;
+      color: #5b677d;
+      margin-top: 2px;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="status">Chargement du modèle 3D…</div>
+  <div id="help">
+    Z/↑ avancer · Q/← gauche · D/→ droite · S/↓ reculer · Espace sauter
+    <span class="sub">Maj+Q/← gauche · Maj+D/→ ou E droite (pas latéral) · Souris orbiter</span>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Base64-encoded GLB payload injected at build time.
+    const GLB_B64 = "__GLB_B64__";
+
+    // Orientation offset for the imported glTF model around Y (radians).
+    // 0 assumes the spider faces +Z after glTF import; set to Math.PI to flip 180 deg.
+    const FRONT_YAW = 0;
+
+    // Movement & camera tuning constants.
+    const MOVE_SPEED = 0.9;        // units/s forward
+    const FOOT_SPEED = 0.22;       // ground speed of the walk clip at timeScale 1 (STRIDE 0.14 over 0.64 s): keeps feet from skating
+    const BACK_SPEED_MULT = 0.55;  // slower backward walk
+    const STRAFE_SPEED_MULT = 0.85;
+    const TURN_SPEED = 2.2;        // rad/s
+    const FADE_MOVE = 0.2;         // idle <-> walk crossfade (s)
+    const FADE_LAND = 0.15;        // jump -> walk/idle crossfade (s)
+    const CAM_DISTANCE = 5.2;
+    const CAM_HEIGHT = 2.5;
+    const CAM_TARGET_Y = 0.55;
+
+    const statusEl = document.getElementById('status');
+
+    function showError(message, err) {
+      if (err) console.error(message, err);
+      else console.error(message);
+      statusEl.textContent = err ? `${message}\n${err.message || err}` : message;
+      statusEl.className = 'error';
+    }
+
+    function hideStatus() {
+      statusEl.className = 'hidden';
+    }
+
+    window.addEventListener('error', (e) => showError('Erreur runtime :', e.error || e.message));
+    window.addEventListener('unhandledrejection', (e) => showError('Erreur asynchrone :', e.reason));
+
+    // --- Renderer & Scene ---
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch (err) {
+      showError('Impossible d’initialiser WebGL :', err);
+      throw err;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef1f6);
+    scene.fog = new THREE.Fog(0xeef1f6, 22, 58);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, CAM_HEIGHT, -CAM_DISTANCE);
+
+    // Optional light orbit control; target follows the spider automatically.
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.minDistance = 2.4;
+    controls.maxDistance = 12;
+    controls.minPolarAngle = 0.15;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.target.set(0, CAM_TARGET_Y, 0);
+    controls.update();
+
+    let isOrbiting = false;
+    let userOrbited = false;
+    controls.addEventListener('start', () => {
+      isOrbiting = true;
+      userOrbited = true;
+    });
+    controls.addEventListener('end', () => {
+      isOrbiting = false;
+    });
+
+    // --- Lighting ---
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x9aa6bc, 1.6);
+    hemiLight.position.set(0, 20, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    const lightOffset = new THREE.Vector3(6, 11, 5);
+    dirLight.position.copy(lightOffset);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 30;
+    const shadowHalf = 6;
+    dirLight.shadow.camera.left = -shadowHalf;
+    dirLight.shadow.camera.right = shadowHalf;
+    dirLight.shadow.camera.top = shadowHalf;
+    dirLight.shadow.camera.bottom = -shadowHalf;
+    dirLight.shadow.bias = -0.0005;
+    dirLight.shadow.normalBias = 0.02;
+    dirLight.shadow.radius = 3;
+    scene.add(dirLight);
+    scene.add(dirLight.target);
+
+    // --- Ground & Subtle Grid (re-centered in 1-unit steps for infinite feel) ---
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0xe6ebf2, roughness: 0.95, metalness: 0.0 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(120, 120, 0xc3ccd9, 0xd8dfe9);
+    grid.position.y = 0.002;
+    if (Array.isArray(grid.material)) {
+      grid.material.forEach((m) => { m.transparent = true; m.opacity = 0.6; });
+    } else {
+      grid.material.transparent = true;
+      grid.material.opacity = 0.6;
+    }
+    scene.add(grid);
+
+    // --- Spider Root & Animation State ---
+    const spiderRoot = new THREE.Group();
+    scene.add(spiderRoot);
+
+    let mixer = null;
+    const actions = { idle: null, walk: null, jump: null };
+    let currentAction = null;
+    let isJumping = false;
+    let yaw = 0;
+    const horizontalVel = new THREE.Vector3();
+    const jumpVel = new THREE.Vector3();
+
+    // --- Keyboard Mapping (AZERTY & QWERTY tolerant via code + lowercased key) ---
+    const pressedKeys = new Map(); // physical id -> logical action
+    let shiftHeld = false;
+
+    function resolveAction(e) {
+      const code = e.code || '';
+      const key = (e.key || '').toLowerCase();
+      if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'z') return 'forward';
+      if (code === 'ArrowDown' || code === 'KeyS' || key === 's') return 'backward';
+      if (code === 'ArrowLeft' || code === 'KeyA' || key === 'a' || key === 'q') return 'left';
+      if (code === 'ArrowRight' || code === 'KeyD' || key === 'd') return 'right';
+      if (code === 'KeyE' || key === 'e') return 'strafeRight';
+      if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift') return 'shift';
+      if (code === 'Space' || key === ' ') return 'jump';
+      return null;
+    }
+
+    function isActionDown(name) {
+      for (const act of pressedKeys.values()) {
+        if (act === name) return true;
+      }
+      return false;
+    }
+
+    function hasMoveOrTurnInput() {
+      return (
+        isActionDown('forward') ||
+        isActionDown('backward') ||
+        isActionDown('left') ||
+        isActionDown('right') ||
+        isActionDown('strafeRight')
+      );
+    }
+
+    window.addEventListener('keydown', (e) => {
+      shiftHeld = e.shiftKey || isActionDown('shift');
+      const action = resolveAction(e);
+      if (!action) return;
+
+      if (action === 'jump' || (e.code || '').startsWith('Arrow')) {
+        e.preventDefault();
+      }
+      if (action === 'shift') {
+        shiftHeld = true;
+      }
+
+      const id = e.code || (e.key || '').toLowerCase();
+      pressedKeys.set(id, action);
+
+      if (action === 'jump' && !e.repeat) {
+        triggerJump();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const id = e.code || (e.key || '').toLowerCase();
+      pressedKeys.delete(id);
+      shiftHeld = e.shiftKey || isActionDown('shift');
+    });
+
+    window.addEventListener('blur', () => {
+      pressedKeys.clear();
+      shiftHeld = false;
+    });
+
+    // --- Animation Transitions ---
+    function fadeToAction(next, duration) {
+      if (!next || next === currentAction) return;
+      next.reset();
+      next.enabled = true;
+      next.setEffectiveTimeScale(1);
+      next.setEffectiveWeight(1);
+      next.play();
+      if (currentAction) {
+        currentAction.crossFadeTo(next, duration, false);
+      }
+      currentAction = next;
+    }
+
+    function triggerJump() {
+      if (isJumping || !actions.jump) return;
+      isJumping = true;
+      jumpVel.copy(horizontalVel);
+
+      actions.jump.reset();
+      actions.jump.setLoop(THREE.LoopOnce, 1);
+      actions.jump.clampWhenFinished = false;
+      actions.jump.enabled = true;
+      actions.jump.setEffectiveTimeScale(1);
+      actions.jump.setEffectiveWeight(1);
+      actions.jump.play();
+
+      if (currentAction && currentAction !== actions.jump) {
+        currentAction.crossFadeTo(actions.jump, 0.1, false);
+      }
+      currentAction = actions.jump;
+    }
+
+    // --- Decode Base64 GLB & Parse ---
+    function decodeBase64ToArrayBuffer(b64) {
+      const clean = b64.replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function loadSpiderFromBase64() {
+      let arrayBuffer;
+      try {
+        arrayBuffer = decodeBase64ToArrayBuffer(GLB_B64);
+      } catch (err) {
+        showError('Données GLB base64 invalides ou non injectées :', err);
+        return;
+      }
+
+      const loader = new GLTFLoader();
+      loader.parse(
+        arrayBuffer,
+        '',
+        (gltf) => {
+          const model = gltf.scene;
+          model.rotation.y = FRONT_YAW;
+
+          // Keep original materials; enable shadows and disable frustum culling on SkinnedMesh.
+          model.traverse((obj) => {
+            if (obj.isSkinnedMesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+              obj.frustumCulled = false;
+            }
+          });
+
+          spiderRoot.add(model);
+
+          mixer = new THREE.AnimationMixer(model);
+          const findClip = (name) => THREE.AnimationClip.findByName(gltf.animations, name);
+          const missing = [];
+
+          for (const name of ['idle', 'walk', 'jump']) {
+            const clip = findClip(name);
+            if (!clip) {
+              missing.push(name);
+              continue;
+            }
+            actions[name] = mixer.clipAction(clip);
+          }
+
+          if (actions.idle) actions.idle.setLoop(THREE.LoopRepeat, Infinity);
+          if (actions.walk) actions.walk.setLoop(THREE.LoopRepeat, Infinity);
+          if (actions.jump) {
+            actions.jump.setLoop(THREE.LoopOnce, 1);
+            actions.jump.clampWhenFinished = false;
+          }
+
+          mixer.addEventListener('finished', (e) => {
+            if (e.action !== actions.jump) return;
+            isJumping = false;
+            const next = hasMoveOrTurnInput() ? (actions.walk || actions.idle) : (actions.idle || actions.walk);
+            if (next) {
+              next.reset();
+              next.enabled = true;
+              next.setEffectiveWeight(1);
+              next.play();
+              // Hold the final jump pose briefly so crossFadeTo blends smoothly over 0.15 s.
+              actions.jump.enabled = true;
+              actions.jump.paused = true;
+              actions.jump.setEffectiveWeight(1);
+              actions.jump.crossFadeTo(next, FADE_LAND, false);
+              currentAction = next;
+            }
+          });
+
+          if (actions.idle) {
+            actions.idle.play();
+            currentAction = actions.idle;
+          } else if (actions.walk) {
+            actions.walk.play();
+            currentAction = actions.walk;
+          }
+
+          if (missing.length > 0) {
+            showError(`Modèle chargé, mais animations manquantes : ${missing.join(', ')}`);
+          } else {
+            hideStatus();
+          }
+        },
+        (err) => {
+          showError('Échec du chargement du modèle GLB :', err);
+        }
+      );
+    }
+
+    loadSpiderFromBase64();
+
+    // --- Main Loop ---
+    const clock = new THREE.Clock();
+    const prevSpiderPos = new THREE.Vector3();
+    const desiredTarget = new THREE.Vector3();
+    const desiredCamPos = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+
+      prevSpiderPos.copy(spiderRoot.position);
+
+      if (isJumping) {
+        // Keep horizontal velocity captured at takeoff while the jump animation plays.
+        spiderRoot.position.x += jumpVel.x * dt;
+        spiderRoot.position.z += jumpVel.z * dt;
+      } else {
+        const forward = isActionDown('forward');
+        const backward = isActionDown('backward');
+        const left = isActionDown('left');
+        const right = isActionDown('right');
+        const strafeR = isActionDown('strafeRight');
+        const strafing = shiftHeld;
+
+        // Turn left/right when Shift is not held.
+        const turnDir = strafing ? 0 : ((left ? 1 : 0) - (right ? 1 : 0));
+        if (turnDir !== 0) {
+          yaw += turnDir * TURN_SPEED * dt;
+          spiderRoot.rotation.y = yaw;
+        }
+
+        // Local forward/backward & strafe movement.
+        const fwdDir = (forward ? 1 : 0) - (backward ? 1 : 0);
+        const strafeDir = (strafing && left ? 1 : 0) - ((strafing && right) || strafeR ? 1 : 0);
+
+        let localFwd = fwdDir > 0 ? MOVE_SPEED : (fwdDir < 0 ? -MOVE_SPEED * BACK_SPEED_MULT : 0);
+        let localLeft = strafeDir * MOVE_SPEED * STRAFE_SPEED_MULT;
+
+        const maxSpeed = (fwdDir < 0 && strafeDir === 0) ? MOVE_SPEED * BACK_SPEED_MULT : MOVE_SPEED;
+        const mag = Math.hypot(localFwd, localLeft);
+        if (mag > maxSpeed) {
+          const scale = maxSpeed / mag;
+          localFwd *= scale;
+          localLeft *= scale;
+        }
+
+        // Spider forward is +Z in local space: (sin(yaw), 0, cos(yaw)); local left is (cos(yaw), 0, -sin(yaw)).
+        const sinY = Math.sin(yaw);
+        const cosY = Math.cos(yaw);
+        const vx = sinY * localFwd + cosY * localLeft;
+        const vz = cosY * localFwd - sinY * localLeft;
+
+        horizontalVel.set(vx, 0, vz);
+        spiderRoot.position.x += vx * dt;
+        spiderRoot.position.z += vz * dt;
+
+        // Crossfade idle <-> walk and scale walk playback speed proportionally.
+        const speed = Math.hypot(vx, vz);
+        const isMovingOrTurning = speed > 0.01 || turnDir !== 0;
+
+        if (isMovingOrTurning && actions.walk) {
+          if (currentAction !== actions.walk) {
+            fadeToAction(actions.walk, FADE_MOVE);
+          }
+          let walkScale;
+          if (speed <= 0.01) {
+            walkScale = 0.6; // stepping in place while turning
+          } else if (fwdDir < 0 && strafeDir === 0) {
+            walkScale = -Math.max(0.45, speed / FOOT_SPEED);
+          } else {
+            walkScale = Math.max(0.4, speed / FOOT_SPEED);
+          }
+          actions.walk.setEffectiveTimeScale(walkScale);
+        } else if (!isMovingOrTurning && actions.idle) {
+          if (currentAction !== actions.idle) {
+            fadeToAction(actions.idle, FADE_MOVE);
+          }
+        }
+
+        // Return smoothly behind the spider once keyboard movement resumes after mouse orbit.
+        if (isMovingOrTurning && !isOrbiting) {
+          userOrbited = false;
+        }
+      }
+
+      if (mixer) {
+        mixer.update(dt);
+      }
+
+      // Keep shadow frustum and ground/grid centered on the spider.
+      dirLight.position.copy(spiderRoot.position).add(lightOffset);
+      dirLight.target.position.copy(spiderRoot.position);
+      const gx = Math.round(spiderRoot.position.x);
+      const gz = Math.round(spiderRoot.position.z);
+      grid.position.set(gx, 0.002, gz);
+      ground.position.set(gx, 0, gz);
+
+      // Smooth third-person follow camera (respects manual OrbitControls drag).
+      const dx = spiderRoot.position.x - prevSpiderPos.x;
+      const dz = spiderRoot.position.z - prevSpiderPos.z;
+      desiredTarget.set(spiderRoot.position.x, spiderRoot.position.y + CAM_TARGET_Y, spiderRoot.position.z);
+
+      const targetAlpha = 1 - Math.exp(-10 * dt);
+      controls.target.lerp(desiredTarget, targetAlpha);
+
+      if (isOrbiting || userOrbited) {
+        camera.position.x += dx;
+        camera.position.z += dz;
+      } else {
+        desiredCamPos.set(
+          spiderRoot.position.x - Math.sin(yaw) * CAM_DISTANCE,
+          spiderRoot.position.y + CAM_HEIGHT,
+          spiderRoot.position.z - Math.cos(yaw) * CAM_DISTANCE
+        );
+        const camAlpha = 1 - Math.exp(-5 * dt);
+        camera.position.lerp(desiredCamPos, camAlpha);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
