@@ -42,11 +42,14 @@ On the ant, octree 768 looked the same as 512 in a full view: when speed matters
 
 It never outputs separate pieces: overlapping things come out welded. Separate them by generating parts, or afterwards with P3-SAM (insects).
 
+## Invented floor disc
+On a whole body the generator sometimes adds a disc under the feet: it fills the volume, the body keeps only 43% of the height and everything is blurred. `shape_max.py` makes a cheap preview first (octree 192), detects the disc (`checks.py`) and starts again with the next seed, two times at most. Seen twice with the same image, seed 1234. Read the `PREVIEW` lines of `<name>_shape.glb.log`.
+
 ## After each generation
 1. Close-ups, textured AND clay: `scripts/qa/closeup.py`. Never judge from a full view.
 2. Tick the detail inventory line by line.
-3. Usual fixes: plastic skin = roughness 0.7, metallic 0; wrong tone at a joint = `coloring.md`; relief lost by the 40k cut = bake a normal map from the `_shape.glb` (idea, not tested yet).
+3. Usual fixes: plastic skin = roughness 0.7, metallic 0; wrong tone at a joint = `coloring.md`; relief lost by the 40k cut = normal map baked from the `_shape.glb` (`scripts/color/bake_normal.py`, see `coloring.md`).
 4. Parts drawn in three-quarter view come out turned or tilted: straighten them (PCA) before placing. Models come out facing -Y in Blender, about 2 units high whatever the object: rescale each part on the whole-object reference.
-5. Total faces = 40k per part: always decimate for a game. `scripts/export/lighten.py` (Blender Decimate) took the knight from 379k to 60k triangles with only a few dark ticks on UV seams and small cracks on the boots; MeshLab's texture-preserving decimation is safer when seams show.
+5. Total faces = 40k per part: always decimate for a game. `scripts/export/lighten.py` (Blender Decimate) takes the knight from 379k to 60k triangles; it sews the UV seams first, otherwise cracks appear.
 
 Licence: no rights in the EU, UK or South Korea; commercial use under 1M monthly users. Remind the user before publishing or selling.

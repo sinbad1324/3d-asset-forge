@@ -5,11 +5,20 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 ## Method
 - **Rigid route** (insects, mechanical): P3-SAM labels on the untextured `*_shape.glb`, then one rigid piece per bone, 100% weight on one bone, no blending. `scripts/rig/run_p3_rig.sh <species_dir> <in.glb> <profile.json> <prefix>`.
 - **Soft route** (organic): per-limb skin weights (`rig_spider.py` pattern). After EVERY re-rig count abdomen-dominant vertices with `|x| > 0.35`: about 100 is right, about 900 means weights leak onto the legs.
+- **Humanoid route**: `rig_humanoid.py` + a profile JSON, see `humanoid-kimodo.md`.
 - **Joints**: described in a profile JSON per body plan: name, parent, pivot, axis, hinge or ball, min/max, rigid or soft. Pivot goes on the REAL hinge (wing root near the thorax), not on a cut plane. Leg chain: `Coxa / Femur / Tibia / Tarsus`.
 - **Joint balls** hide cuts: size = 0.8 x median limb thickness near the joint, icosphere subdiv 2, smooth, UV copied from the nearest limb vertex.
 - **Limits**: enforced every frame in the viewer (`joint_limits.js`, test `test_limits.mjs` must show 0 degree overshoot). Mantis head yaw +-35, prothorax +-10.
 - **Motion**: analytic 2-link IK keyed as FK, tripod or diagonal gait, springs for antennae and abdomen. Never Blender's IK constraint with a pole (legs flip).
 - Blender has no scipy: compute labels outside (hunyuan3d venv python with `-I`), pass them as `.npy`. System python has no numpy/matplotlib.
+
+## Armour, sleeves and skirts (measured on the knight)
+- **Skirt = its own 8 bones** (`secondary.py`, profile key `skirt`). Following the thighs by a percentage never works: the thigh goes through, or the skirt becomes a pair of trousers. Each panel hangs with gravity and lifts just enough to clear thigh and shin capsules; solved when baking, so it costs nothing in the game. Too much margin near the belt = tent shape in the crouch: start the check at 30% of the length, thigh radius smaller at the hip (0.06) than at the knee (0.115).
+- **Twist of the upper arm**: Kimodo turns it by up to 83 degrees around itself. On one bone the shoulder armour ends up on the wrong side of the arm and the sleeve goes through it. Split it: `ArmSwing` (all the swing, no twist) for the shoulder pad, `ArmTwist` (half the twist) for the sleeve, forearm for the rest. Pauldron = 0.7 of the swing, no twist, slides up by 0.02.
+- Spread the twist over the WHOLE sleeve. Bunched near the elbow it stretched 17% of the edges, spread out 6%.
+- Straps lying on the skirt take the skirt's weights (`on_skirt`); pouches follow the panel under them (0.8).
+- A rolled sleeve needs its two edges overlapping, or the seam opens when the arm twists, and a CLOSED round top: an open tube shows a torn edge as soon as the arm goes up. No plain filler ball under the armour: it is seen from behind, where a third-person camera sits.
+- **Sew before anything else**: glTF import cuts the mesh at every UV seam. Decimating or unwrapping it like that gives cracks and thousands of UV islands (`clips.sew`).
 
 ## Mistakes already made (do not repeat)
 - Shipping an unverified rig: stretched sheets, torn cuts, bad weights, again and again.
@@ -18,7 +27,7 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - Wings cut with a hand-made plane (`|y| = root`): leaves a fixed slab on the thorax. Use the whole P3-SAM wing part, bone head at the real hinge.
 - Capping thin wings with flat triangle fills (paints flat patches). Cap only planar cut loops of body and limbs.
 - Wing "copy" threshold at 50%: one part holds both wings, each side is about 25%. Use 20%.
-- Majority vote per P3-SAM part without a purity test: legs swallowed (19 pieces instead of 35). Vote only if at least 85% of faces agree, and always assert the piece count (ant 35, mantis 34, dragonfly 35).
+- Majority vote per P3-SAM part without a purity test: legs swallowed (19 pieces instead of 34). Vote only if at least 85% of faces agree, and always assert the piece count (ant 34, mantis 35, dragonfly 35).
 - Humanoid face stretched while walking (the user saw it, not Claude): chin and jaw were weighted to the neck, the rest to the head. The WHOLE face is 100% on the head bone; blend only below the chin. Check face close-ups on ANIMATED frames, next to the reference, never only in the rest pose.
 - Head size and head tilt not measured: compare head height / total height with the reference, and level the head on average after a retarget.
 - Joint limits only in the spec, not enforced: head yaw +-120.
@@ -32,4 +41,4 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - Weight leaks between limbs on non-spider rigs; non-manifold geometry or internal shells from Hunyuan3D/P3-SAM.
 - Candy-wrapper pinching at soft joints; clamping limits in the viewer AFTER baking (breaks foot contact).
 - Mesh must be normalised (centred, ground at Z=0) or heuristics like `|x| > 0.35` mean nothing.
-Thresholds known so far: piece count (ant 35, mantis 34, dragonfly 35), joint gap < 0.015 x body length, 0 degree limit overshoot. BVH-overlap and stray-island thresholds are still to be defined; leg-leg overlaps were 1.5-2.9% on the current rigs.
+Thresholds known so far: piece count (ant 34, mantis 35, dragonfly 35), joint gap < 0.015 x body length, 0 degree limit overshoot. Overlaps between pieces: up to 3.5% (the accepted rigs have 1.5-2.9%). Open edges and tiny islands are warnings only: the rigs the user accepted have some.

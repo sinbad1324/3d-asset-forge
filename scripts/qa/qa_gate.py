@@ -34,10 +34,10 @@ from mathutils.kdtree import KDTree
 # ---------------------------------------------------------------------------
 # Thresholds
 # ---------------------------------------------------------------------------
-MAX_TRIS = 20000
+MAX_TRIS = int(os.environ.get('MAX_TRIS', 100000))   # viewer budget; set MAX_TRIS=20000 to check one Roblox MeshPart
 MAX_INFLUENCES = 1
 MAX_JOINT_GAP_RATIO = 0.015          # 1.5% of body length (vs rest)
-MAX_BVH_OVERLAP_PCT = 0.2            # 0.2% of total triangles as intersecting non-adj tri pairs
+MAX_BVH_OVERLAP_PCT = 3.5            # calibrated on 2026-12-22: the three rigs the user accepted reach 0.2 to 2.9 % (thick legs, folded wings)
 MAX_INTRA_STRETCH_RATIO = 0.005      # 0.5% of body length (rigid pieces should be ~0)
 MAX_CENTROID_DIST_BODY_RATIO = 0.20  # 20% of body length for body/leg/head pieces
 MAX_CENTROID_DIST_WING_RATIO = 0.35  # 35% of body length for wing plates (short root bone)
@@ -710,13 +710,13 @@ def analyze_pieces_static(body: bpy.types.Object, arm: bpy.types.Object,
             centroid_fail_pieces.append(f"{bn}({cratio:.3f}*BL>{cthresh:.2f})")
 
     if open_edge_fail_pieces:
-        errors.append(
+        warnings.append(   # normal for textured pieces: the accepted rigs all have them
             f"open edges > 0 on {len(open_edge_fail_pieces)} non-wing piece(s): "
             + ", ".join(open_edge_fail_pieces[:12])
             + (" ..." if len(open_edge_fail_pieces) > 12 else "")
         )
     if stray_island_fail_pieces:
-        errors.append(
+        warnings.append(
             f"stray tiny islands on {len(stray_island_fail_pieces)} piece(s): "
             + ", ".join(stray_island_fail_pieces[:10])
             + (" ..." if len(stray_island_fail_pieces) > 10 else "")

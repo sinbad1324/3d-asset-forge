@@ -74,4 +74,4 @@ Parts can come out of the generator tilted or turned (three-quarter image): meas
 - Shell parts leave see-through gaps from behind (pauldrons): add plain padding inside. Always render the BACK.
 - Straps and dagger floated over a flared skirt: fit a line on the surface and lean them along it.
 - Generated textures can hold stray patches (yellow on a steel plate) and parts drift in colour (rusty, bluish steel): fix the texels, then lower the saturation to match the reference.
-- About 379,000 faces for the assembled knight: fine for a viewer, far too heavy for a game. A light version is a separate step.
+- About 379,000 faces for the assembled knight: fine for a viewer, far too heavy for a game. `lighten.py` (60k) or `roblox_character.py` (19k, one atlas).

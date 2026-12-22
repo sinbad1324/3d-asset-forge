@@ -5,7 +5,7 @@ description: General pipeline to turn any request (text, photo, sketch, existing
 
 # 3d-asset-forge
 
-Replaces `creature-3d-pipeline` and `insect-rigging-pipeline` (kept until this one is validated). Scripts COPIED from them were NOT re-run (see "Pre-flight"); the scripts written here (generate, assemble, humanoid rig, lighten, stretch test, phone viewer) were run on the knight. **Humanoid job: read `references/case-knight.md` first.**
+Replaces `creature-3d-pipeline` and `insect-rigging-pipeline`. Every script used by the routes is run by `scripts/smoke_test.py` (see "Pre-flight"). **Humanoid job: read `references/case-knight.md` first.**
 
 ## RULE 1: ask agy for its opinion, all the time
 The user asked for this more than once, because Claude keeps working alone. **At every checkpoint, send agy the pictures and numbers and ask what is wrong, BEFORE going on.** Asking agy for an image does not count as asking for an opinion.
@@ -53,17 +53,19 @@ Entry points: text only = 0; user photo = 0 then 2 (skip agy image creation but 
 3. **Analyse**: normalise the mesh (centre, ground at Z=0, correct axes and scale, apply transforms), `blender-asset-qa` check, P3-SAM split if parts must be separate (runs on the grey `*_shape.glb`; `p3sam_transfer.py` carries labels to the textured mesh: verify UVs and PBR maps survive).
 4. **Rig + joints**: `references/rigging.md`. Load `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`. **Run the rig QA gate here (before colour and animation).**
 5. **Colour**: `references/coloring.md`. Load `atlas-3d-texturing`.
-6. **Animate**: non-humanoid = procedural (analytic IK, gait, springs; `blender-animation`). Humanoid = Kimodo then `rig_humanoid.py` (`references/humanoid-kimodo.md`); joint limits are not applied there yet, so check the poses.
-7. **Final QA gate** (mandatory): numbers + contact sheet Claude LOOKS at, both sides, back and close-up. Humanoid: `stretch_test.py` (with `chin=`), `check_walk.py`, `anim_shots.py` with animated face close-ups. Insects: `scripts/viewer/test_limits.mjs`. Smoke-test the viewer. Nothing shown to the user before it passes.
-8. **Deliver**: the user often follows from their phone: `phone_viewer.html` + the light GLB as a PRIVATE artifact, tested with `phone_shot.mjs`, plus a GIF. On the PC: offline viewer. List the files with full paths.
+6. **Animate**: non-humanoid = procedural (analytic IK, gait, springs; `blender-animation`). Humanoid = Kimodo then `rig_humanoid.py`, several clips in one file (`references/humanoid-kimodo.md`); joint limits are not applied there, so check the poses.
+7. **Final QA gate** (mandatory): numbers + contact sheet Claude LOOKS at, both sides, back and close-up. Humanoid: `stretch_test.py` (with `chin=`), `check_walk.py`, `anim_shots.py` with animated face close-ups. Insects: `scripts/qa/qa_gate.py` and `scripts/viewer/test_limits.mjs`. Smoke-test the viewer. Nothing shown to the user before it passes.
+8. **Deliver**: the user often follows from their phone: `viewer/pack_viewer.py light.glb index.html` = one page with the model inside, sent as a PRIVATE artifact, tested ALONE in an empty folder with `phone_shot.mjs`, plus a GIF. Before updating a page, look at who can see it: if the user made it public, ask first. On the PC: offline viewer. List the files with full paths.
 9. **Roblox export: OPTIONAL**, only when asked (`references/roblox-export.md`).
 
 ## Pre-flight (first use of this skill)
-Smoke-test each copied script on the ant before relying on it; fix paths. Tools: Blender `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; Hunyuan3D `~/Documents/hunyuan3d` (venv `.venv\Scripts\python.exe`, use `-I` for scripts reading downloaded data); Kimodo `~/Documents/kimodo` (PowerShell, `VULKAN_SDK=C:\VulkanSDK\1.4.370.0`); `.sh` scripts run in Git Bash. If a listed Roblox/Blender skill is missing, say so and use `references/` alone.
+`python scripts/smoke_test.py <empty work dir> [test name ...]`: 14 checks in parallel, about 1 min, CPU only, works on copies. Run it at the first use, after ANY script or profile change, and before a release. Three of them must REFUSE a bad model (stretched ant, skirt through the legs, floor disc): a test that never fails proves nothing. Tools: Blender `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; Hunyuan3D `~/Documents/hunyuan3d` (venv `.venv\Scripts\python.exe`, use `-I` for scripts reading downloaded data); Kimodo `~/Documents/kimodo` (PowerShell, `VULKAN_SDK=C:\VulkanSDK\1.4.370.0`); `.sh` scripts run in Git Bash. If a listed Roblox/Blender skill is missing, say so and use `references/` alone.
 
 ## Hard rules
 - Complex objects are generated part by part and assembled by Claude. Never judge a model from a full view: close-ups, textured and clay, against the reference.
 - Never claim a rig or colour works without verifying it yourself; "looks good" from any model (Gemini included) is not verification. Report real numbers and what is unverified.
+- Blender exits with code 0 even when a script crashes: always pass `--python-exit-code 1` BEFORE `--python`, and read the file back.
+- Never widen a test limit to make a result pass: fix the model, or show the user the number and why the limit moved.
 - Rigid pieces beat soft skinning for insects and mechanical objects. Hunyuan3D cannot output separate parts: segment afterwards.
 - For rigged assets, joint limits are enforced every frame in the viewer, not only in the spec.
 - Reply in French, short; end with what was skipped and the key risk.
@@ -71,4 +73,4 @@ Smoke-test each copied script on the ant before relying on it; fix paths. Tools:
 
 ## Files
 `references/`: ask-agy, case-knight, routes, hunyuan3d, part-by-part, rigging, coloring, gpu-settings, humanoid-kimodo, roblox-export. `scripts/`: generate, assemble, rig, anim, qa, color, export, viewer. `profiles/`: ant, mantis, dragonfly, chevalier_humanoid (JSON).
-Main scripts: `generate/generate.py` (image to part), `assemble/build_knight.py` (example with reusable helpers), `export/lighten.py` (triangle and texture budget), `rig/rig_humanoid.py` (rig + Kimodo motion), `qa/closeup.py` (static close-ups), `qa/anim_shots.py` (animated, can follow a bone), `qa/stretch_test.py` (skin stretch, hard poses), `qa/check_walk.py` (feet, loop), `viewer/phone_viewer.html` + `viewer/phone_shot.mjs`. Each one has its usage in its first lines.
+Main scripts: `smoke_test.py` (checks everything), `generate/generate.py` (image to part), `color/bake_normal.py` (relief lost by the 40k cut), `assemble/build_knight.py` (example with reusable helpers), `export/lighten.py` (triangle and texture budget), `rig/find_joints.py` (first guess of the joints), `rig/rig_humanoid.py` (rig, skirt, armour, Kimodo clips), `export/roblox_character.py` (one mesh, one atlas, FBX per clip), `qa/closeup.py` (static close-ups), `qa/anim_shots.py` (animated, can follow a bone), `qa/stretch_test.py` (skin stretch, thighs through the skirt, all clips + hard poses), `qa/check_walk.py` (feet, loop), `viewer/pack_viewer.py` (page + model in one file) + `viewer/phone_shot.mjs`. Each one has its usage in its first lines.

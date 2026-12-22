@@ -11,17 +11,18 @@
     ["RightArm", "Chest", "RightForeArm"], ["RightForeArm", "RightArm", "RightHand"], ["RightHand", "RightForeArm", "RightHandEnd"],
     ["RightLeg", "Hips", "RightShin"], ["RightShin", "RightLeg", "RightFoot"], ["RightFoot", "RightShin", "RightToeBase"], ["RightToeBase", "RightFoot", "RightToeEnd"]
   ],
-  "half_bones": {"RightPauldron": ["Chest", "RightArm", 0.5]},
+  "half_bones": {"RightPauldron": ["Chest", "RightArm", 0.7, "RightForeArm", 140, 0.02], "RightArmSwing": ["Chest", "RightArm", 1.0, "RightForeArm", 180], "RightArmTwist": ["RightArmSwing", "RightArm", 0.5], "RightPouch": ["Hips", "RightSkirtFront", 0.8]},
+  "skirt": {"part": "Tunic", "legs_part": "Legs", "center": [0, -0.05], "top": 0.10, "hem": -0.23, "margin": 0.03, "thigh": [0.06, 0.115], "shin": [0.10, 0.07]},
   "parts": {
     "Head": {"z": [[0.63, "Neck1"], [0.675, "Head"]]},
-    "Tunic": {"z": [[0.14, "Hips"], [0.26, "Spine1"], [0.38, "Chest"], [0.68, "Chest"], [0.74, "Neck1"]], "skirt": [0.10, -0.23, 0.65]},
+    "Tunic": {"z": [[0.14, "Hips"], [0.24, "Spine1"], [0.33, "Spine1"], [0.40, "Chest"], [0.68, "Chest"], [0.74, "Neck1"]]},
     "Cuirass": {"rigid": {"Chest": 1}}, "Shoulder_Strap": {"rigid": {"Chest": 1}}, "Buckle_Shoulder": {"rigid": {"Chest": 1}},
     "Closure": {"rigid": {"Spine1": 1}}, "Buckle_Closure": {"rigid": {"Spine1": 1}},
     "Belt": {"rigid": {"Hips": 1}}, "Buckle_Belt": {"rigid": {"Hips": 1}},
-    "Pouch": {"rigid": {"Hips": 0.8, "{S}Leg": 0.2}}, "Dagger": {"rigid": {"Hips": 0.8, "LeftLeg": 0.2}}, "Strap_End": {"rigid": {"Hips": 0.8, "RightLeg": 0.2}},
-    "Pauldron": {"rigid": {"{S}Pauldron": 1}}, "Shoulder": {"rigid": {"{S}Pauldron": 1}},
-    "Sleeve": {"line": ["{S}Arm", "{S}ForeArm"], "keys": [[-0.15, "Chest"], [0.15, "{S}Arm"], [0.88, "{S}Arm"], [1.1, "{S}ForeArm"]]},
+    "Pouch": {"rigid": {"{S}Pouch": 1}}, "Dagger": {"rigid": {"LeftPouch": 1}}, "Strap_End": {"on_skirt": true},
+    "Pauldron": {"rigid": {"{S}Pauldron": 1}},
+    "Sleeve": {"line": ["{S}Arm", "{S}ForeArm"], "keys": [[-0.2, "{S}ArmSwing"], [0.7, "{S}ArmTwist"], [1.45, "{S}ForeArm"]]},
     "Forearm": {"line": ["{S}ForeArm", "{S}Hand"], "keys": [[0.88, "{S}ForeArm"], [1.08, "{S}Hand"]]},
-    "Legs": {"z": [[-0.955, "{S}ToeBase"], [-0.93, "{S}Foot"], [-0.88, "{S}Foot"], [-0.80, "{S}Shin"], [-0.47, "{S}Shin"], [-0.37, "{S}Leg"]], "toe_y": -0.05, "toe_below": -0.86}
+    "Legs": {"z": [[-0.955, "{S}ToeBase"], [-0.93, "{S}Foot"], [-0.88, "{S}Foot"], [-0.80, "{S}Shin"], [-0.47, "{S}Shin"], [-0.37, "{S}Leg"], [-0.07, "{S}Leg"], [0.03, "Hips"]], "toe_y": -0.05, "toe_below": -0.86}
   }
 }

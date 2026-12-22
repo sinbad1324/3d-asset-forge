@@ -5,7 +5,8 @@ from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 D, OUT = sys.argv[sys.argv.index('--')+1:][:2]; PARTS = D + '/knight_parts/'
 bpy.ops.wm.read_factory_settings(use_empty=True); col = bpy.context.scene.collection
-def load(p, name):
+def load(p, name):       # <part>_n.glb (made by color/bake_normal.py) wins over <part>.glb
+    n = p[:-4]+'_n.glb'; p = n if os.path.exists(n) else p
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p)
     o = [x for x in bpy.data.objects if x not in old and x.type == 'MESH']
     for i, x in enumerate(o):
@@ -47,6 +48,11 @@ def skin_texels(o, inside):   # texture pixels used by the faces whose centre sa
 face_px = skin_texels(head, lambda c: c.y < .03 and c.z < .865)   # keep eyes, brows and jaw out of the hair tint
 tint(head, .9, (.62, .60, .60), only=lambda q: (q[:, :3].max(1) < .55) & (q[:, 0]-q[:, 2] < .16) & ~face_px)   # hair only: dark and grey-brown
 for v in head.data.vertices: v.co = Vector((v.co.x*.96, v.co.y*.94, .665+(v.co.z-.665)*.92))   # head was 15.6 % of the height, reference 14.4 %; scaled from the collar
+def relief(o, p):        # these two parts were cut before the bake existed: same UV, so only the normal map is borrowed
+    if not os.path.exists(p): return
+    d = load(p, 'donor'); im = next(n.image for m in d.data.materials for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and any(l.to_node.type == 'NORMAL_MAP' for l in n.outputs[0].links)); bpy.data.objects.remove(d)
+    nt = o.data.materials[0].node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; k = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(t.outputs[0], k.inputs['Color']); nt.links.new(k.outputs[0], bsdf(o.data.materials[0]).inputs['Normal'])
+relief(head, D+'/knight_head/hunyuan_n.glb'); relief(legs, D+'/humanoid/hunyuan_n.glb')
 CUT = -0.215   # just under the old skirt hem
 cut(legs, lambda c: c.z < CUT and (abs(c.x) < 0.30 or c.z < -0.5))
 # extend the open thighs up under the new skirt (hidden part, plain trouser colour)
@@ -79,22 +85,18 @@ def sleeve(a, b, r0, r1, name):
     def ang(c): return math.atan2(c.x, c.y+.03)
     outer = lambda f: f.normal.dot(Vector((f.calc_center_median().x, f.calc_center_median().y+.03, 0))) > 0
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(ang(f.calc_center_median())) > half or not z0 < f.calc_center_median().z < z1 or not outer(f)], context='FACES')
-    a, b = Vector(a), Vector(b); w = (b-a).normalized(); u = w.cross(Vector((0, 1, 0))).normalized(); v = w.cross(u)
+    a, b = Vector(a), Vector(b); w = (b-a).normalized(); a -= w*.06; DOME = r0/(b-a).length; u = w.cross(Vector((0, 1, 0))).normalized(); v = w.cross(u)
     # local mean radius per (angle, z) cell, so that only the quilting relief remains
     cells = {}
     for q in bm.verts: cells.setdefault((round(ang(q.co)*6), round(q.co.z*8)), []).append(math.hypot(q.co.x, q.co.y+.03))
     for q in bm.verts:
         k = (round(ang(q.co)*6), round(q.co.z*8)); rel = max(-.02, min(.02, math.hypot(q.co.x, q.co.y+.03)-sum(cells[k])/len(cells[k])))
-        t = max(0, min(1, (z1-q.co.z)/(z1-z0))); th = max(-math.pi, min(math.pi, ang(q.co)/half*math.pi)); r = r0+(r1-r0)*t+rel*.12
+        t = max(0, min(1, (z1-q.co.z)/(z1-z0))); th = max(-1.06, min(1.06, ang(q.co)/half*1.06))*math.pi; r = r0+(r1-r0)*t+rel*.12-(.003 if th > math.pi*.97 else 0)   # the two edges overlap, or the seam opens when the arm twists
+        if t < DOME: r *= math.sqrt(max(.002, 1-((DOME-t)/DOME)**2))      # closed like a shoulder: an open tube shows a torn edge when the arm goes up
         s = -1 if a.x < 0 else 1
         q.co = a+(b-a)*t+(u*math.cos(th)*s+v*math.sin(th))*r
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); return o
 sr = sleeve((-.165, .0, .555), (-.395, .045, .315), .115, .064, 'Sleeve_R'); sl = mirror(sr, 'Sleeve_L')
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1); me = bpy.data.meshes.new('Shoulder_R'); bm.to_mesh(me); bm.free()   # padding under the pauldron
-me.transform(Matrix.Translation((-.215, .035, .575)) @ Matrix.Diagonal((.105, .118, .100, 1))); cap = bpy.data.objects.new('Shoulder_R', me); col.objects.link(cap)
-pad = bpy.data.materials.new('Padding'); pad.use_nodes = True; bsdf(pad).inputs['Base Color'].default_value = (.17, .125, .07, 1); bsdf(pad).inputs['Roughness'].default_value = .9; me.materials.append(pad)
-for f in me.polygons: f.use_smooth = True
-mirror(cap, 'Shoulder_L')
 
 # --- cuirass: fitted on the old breastplate box
 have = os.path.exists(PARTS+'cuirass.glb')

@@ -8,13 +8,16 @@ Load first: `atlas-3d-texturing`. Consult agy Neon (high) on colour and roughnes
 3. `blender -b rigged.blend --python retouch_apply.py -- DIR out.glb` (metallic 0).
 4. Judge the renders from BOTH sides and in close-up.
 
+## Relief lost by the 40,000-face cut: normal map
+`scripts/color/bake_normal.py -- part_shape.glb part.glb out.glb [size=2048] [strength=1.0] [smooth=12] [core=2]` (Blender, CPU, 10-20 s per part): brings back quilting, straps, stitches from the full `*_shape.glb`. `core` removes the ripples of the generator (faces: `core=3`). It refuses a pair that does not match. Bake each part BEFORE the assembly; `build_knight.py` picks `<part>_n.glb` when it exists. Look at the skin and the smooth steel in raking light: ripples show there first.
+
 ## Mistakes already made (do not repeat)
 - Red on the back-leg bases missed TWICE because only the 3/4 view was checked. Always look from both sides and close-up.
 - Joint balls sized from the cut loop: huge flat-colour "gems". Use the size rule in `rigging.md` and copy the UV of the nearest limb vertex.
 - Flat belly colour under the mantis wing copy: reads as a skirt. Take the UV of the nearest abdomen flank vertex.
 - Guessing colours instead of measuring them on the photo.
 - Capping wings with flat fills: flat patches of colour.
-- Decimating with Blender's Decimate can tear UV seams (light on the knight, visible on insects): check close-ups, else use MeshLab texture-preserving decimation.
+- Decimating a mesh fresh from a glTF file tears the UV seams (cracks on the knight's boots): sew it first (`lighten.py` does it now). Insects: MeshLab texture-preserving decimation.
 
 ## Optional check
 Weight visualisation in colour (red = 1, blue = 0) per bone to debug skinning before colouring. Confirm with the user if wanted as part of the QA gate.

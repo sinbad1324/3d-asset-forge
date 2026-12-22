@@ -7,8 +7,8 @@ a = sys.argv[sys.argv.index('--') + 1:]
 out, name = a[0], a[1]
 max_tris = int(a[2]) if len(a) > 2 else 19000          # Roblox MeshPart limit is 20,000 triangles
 os.makedirs(out, exist_ok=True)
-HERE = os.path.dirname(os.path.abspath(__file__))
-VENV_PY = os.path.join(HERE, '.venv', 'Scripts', 'python.exe')
+PY_DEFAULT = os.path.expanduser('~/Documents/hunyuan3d/.venv/Scripts/python.exe')   # has pymeshlab
+VENV_PY = os.environ.get('PYVENV', PY_DEFAULT)
 
 src = [o for o in bpy.data.objects if o.type == 'MESH'][0]
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]

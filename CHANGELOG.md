@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.3.0 (2026-12-22)
+Les limites de la v1.2.0 sont corrigées, et tout le skill se teste en une commande.
+- **Manches** : bras levés, 13,2 % d'arêtes étirées avant, 2,9 % maintenant ; haut de manche fermé.
+- **Épaulières** : elles suivent le bras sans sa torsion, il ne les traverse plus.
+- **Jupe** : 8 os à elle, gravité, chaque pan se lève juste assez pour laisser passer la cuisse (0,8 % de points dans les jambes au pire).
+- **Rig** : plusieurs animations dans un fichier (marche, course, épée, accroupi, victoire), corps en une pièce, `find_joints.py` propose les articulations.
+- **Relief** : `bake_normal.py` récupère le relief perdu par la coupe à 40 000 faces.
+- **Roblox** : `roblox_character.py` (une pièce, une texture, un FBX par animation, moins de 20 000 triangles).
+- **Génération** : le faux disque au sol est détecté, nouvel essai automatique.
+- **Page téléphone** : modèle intégré dans la page (`pack_viewer.py`), un bouton par animation.
+- `smoke_test.py` : 14 tests en une minute, dont 3 qui doivent refuser un mauvais modèle. Les scripts repris des anciens skills y passent.
+- Corrigé : fissures des bottes, chemins cassés de `roblox_export.py` et `test_limits.mjs`, seuils de `qa_gate.py`. Supprimé : `gen3d.py`, inutilisable.
+
+### Limites connues
+- Export Roblox relu dans Blender, **jamais importé dans Roblox Studio**.
+- Accroupi très bas : jupe un peu raide, elle touche la sacoche gauche. Bras croisé devant le torse : un jour derrière l'épaulière.
+
 ## v1.2.0 (2026-12-22)
 Premier personnage riggé et animé, et avis de Gemini obligatoires.
 - **Règle n°1 : demander l'avis d'agy à chaque étape** (`references/ask-agy.md` : 8 points de contrôle, quoi envoyer, quoi demander, demande prête à copier).

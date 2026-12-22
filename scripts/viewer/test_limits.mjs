@@ -3,7 +3,7 @@
  * Headless Node.js test suite for tools/viewer/joint_limits.js.
  * Verifies:
  *  - Parsing of array/object limit forms and L/R mirroring
- *  - 0 deg overshoot across random quaternions (with random restQ & frameQ) for all 3 specs
+ *  - 0 deg overshoot across random quaternions (with random restQ & frameQ) for the 3 insect specs
  *  - Gimbal-lock & 180-deg edge cases (including Tibia [-5, 135])
  *  - Hierarchy-ordered enforceSkeletonLimits & per-frame clamp count
  */
@@ -27,7 +27,7 @@ import {
 } from './joint_limits.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SPECS_DIR = path.resolve(__dirname, '../../specs');
+const SPECS_DIR = path.resolve(__dirname, '../../profiles');
 
 // Deterministic PRNG (Mulberry32) for reproducible tests
 function makeRng(seed) {

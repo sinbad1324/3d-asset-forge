@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chevalier 3D</title>
-<meta name="claude:search" content="Visionneuse 3D d'un chevalier en armure qui marche en boucle. On tourne autour avec le doigt, on zoome en pinçant, on arrête la marche et on affiche la forme sans texture. Fond sombre, modèle en plein écran. Autres noms : 3D viewer, model viewer, personnage animé.">
+<meta name="claude:search" content="Visionneuse 3D d'un chevalier en armure animé : marche, course, épée, accroupi, victoire. On tourne autour avec le doigt, on zoome en pinçant, on choisit l'animation et on affiche la forme sans texture. Fond sombre, modèle en plein écran. Autres noms : 3D viewer, model viewer, personnage animé.">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -10,14 +10,18 @@ body{margin:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#6b64
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 h1{position:fixed;top:14px;left:16px;margin:0;font-size:22px;line-height:1.1;pointer-events:none}
 #msg{position:fixed;top:42px;left:16px;right:16px;margin:0;font-size:15px;pointer-events:none}
-nav{position:fixed;bottom:18px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-button{min-height:46px;padding:0 16px;border:1px solid #a89d86;border-radius:8px;background:#2a2721;color:#f3eee2;font:inherit;cursor:pointer}
+nav{position:fixed;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#tools{bottom:18px}
+#clips{bottom:74px;gap:6px}
+#clips button{padding:0 9px;font-size:15px}
+button{min-height:46px;padding:0 13px;border:1px solid #a89d86;border-radius:8px;background:#2a2721;color:#f3eee2;font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#d8c9a3;color:#221f19;border-color:#d8c9a3}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style></head><body>
 <h1>Chevalier 3D</h1>
 <p id="msg" role="status">Chargement du modèle…</p>
-<nav><button id="walk" aria-pressed="true">Marche</button><button id="tex" aria-pressed="true">Texture</button><button id="spin" aria-pressed="false">Rotation auto</button><button id="reset">Recentrer</button></nav>
+<nav id="clips" aria-label="Animations"></nav>
+<nav id="tools"><button id="tex" aria-pressed="true">Texture</button><button id="spin" aria-pressed="false">Rotation auto</button><button id="reset">Recentrer</button></nav>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 // plain <img> texture loading: fetch() of blob: URLs may be blocked by the page's security policy
@@ -35,14 +39,24 @@ try {
   const cam = new T.PerspectiveCamera(32, 1, .05, 50), c = new OrbitControls(cam, r.domElement); c.enableDamping = true; c.minDistance = .5; c.maxDistance = 12;
   const home = () => { const d = 4.3 * Math.max(1, .62 / cam.aspect); cam.position.set(-d * .5, .25, d * .87); c.target.set(0, -.02, 0); };
   const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; size(); home(); addEventListener('resize', size);
-  const res = await fetch('knight.glb'); if (!res.ok) throw Error('fichier introuvable (' + res.status + ')');
-  const rd = res.body.getReader(), parts = []; let n = 0;
-  for (let x; !(x = await rd.read()).done;) { parts.push(x.value); n += x.value.length; msg('Chargement du modèle… ' + (n / 1e6).toFixed(1) + ' Mo'); }
+  // pack_viewer.py puts the model inside the page (visitors of a public artifact do not receive the .glb file); otherwise it is read next to the page
+  const parts = [], inl = $('glb');
+  if (inl) { parts.push(Uint8Array.from(atob(inl.textContent.trim()), x => x.charCodeAt(0))); inl.remove(); }
+  else {
+    const res = await fetch('knight.glb'); if (!res.ok) throw Error('fichier introuvable (' + res.status + ')');
+    const rd = res.body.getReader(); let n = 0;
+    for (let x; !(x = await rd.read()).done;) { parts.push(x.value); n += x.value.length; msg('Chargement du modèle… ' + (n / 1e6).toFixed(1) + ' Mo'); }
+  }
   const g = await new GLTFLoader().parseAsync(await new Blob(parts).arrayBuffer(), ''); scene.add(g.scene);
   const clay = new T.MeshStandardMaterial({ color: 0xbdb8ae, roughness: .8 }), orig = new Map(); let tris = 0;
   g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; orig.set(o, o.material); tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
-  const mix = new T.AnimationMixer(g.scene), act = mix.clipAction(g.animations[0]).play(), on = (id, f) => $(id).onclick = () => { const v = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', v); f(v); };
-  on('walk', v => v ? act.reset().play() : act.stop()); on('tex', v => orig.forEach((m, o) => o.material = v ? m : clay)); on('spin', v => c.autoRotate = v); $('reset').onclick = home;
+  const mix = new T.AnimationMixer(g.scene), on = (id, f) => $(id).onclick = () => { const v = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', v); f(v); };
+  // one button per clip; pressing the active one goes back to the rest pose
+  const FR = { Walk: 'Marche', Run: 'Course', Sword: 'Épée', Crouch: 'Accroupi', Cheer: 'Victoire' }, order = Object.keys(FR), rank = a => (order.indexOf(a.name) + 99) % 99; let cur = null;
+  const clips = [...g.animations].sort((a, b) => rank(a) - rank(b)).map(a => { const b = document.createElement('button'), act = mix.clipAction(a); b.textContent = FR[a.name] || a.name; $('clips').append(b); return { b, act }; });
+  const play = k => { const old = cur; cur = k === old ? null : k; clips.forEach(x => x.b.setAttribute('aria-pressed', x === cur)); if (cur) { cur.act.reset().play(); if (old) cur.act.crossFadeFrom(old.act, .25); } else mix.stopAllAction(); };
+  clips.forEach(k => k.b.onclick = () => play(k)); if (clips[0]) play(clips[0]);
+  on('tex', v => orig.forEach((m, o) => o.material = v ? m : clay)); on('spin', v => c.autoRotate = v); $('reset').onclick = home;
   const ready = Math.round(tris).toLocaleString('fr') + ' triangles. Glisse pour tourner, pince pour zoomer.'; msg(ready);
   const ck = new T.Clock(); r.setAnimationLoop(() => { mix.update(ck.getDelta()); c.update(); r.render(scene, cam); });
 } catch (e) { msg('Le modèle ne s\'est pas chargé : ' + e.message); }

@@ -8,7 +8,7 @@ Read this before any humanoid. Done on 2026-12-21 and 22. Result liked by the us
 3. One agy image per part, checked, then `generate.py` for each: shape 450-465 s, texture 180-440 s, one at a time.
 4. `build_knight.py`: places everything from measurements. A script, not hand edits: about 10 corrections, each rerun in seconds.
 5. `lighten.py`: 379,000 to 60,000 triangles, 44.7 MB to 3.4 MB, almost no visible change (a few dark ticks on UV seams of the face, small cracks on the boots).
-6. Kimodo walk, 120 frames, 20 s of GPU. `rig_humanoid.py` + profile: rig, weights, retarget, clean 30-frame loop.
+6. Kimodo walk, run, sword, crouch and cheer, 20 s of GPU each. `rig_humanoid.py` + profile: rig, weights, skirt, retarget, clean loops, 5 clips in one file.
 7. QA: `stretch_test.py`, `check_walk.py`, `anim_shots.py`. Then `phone_viewer.html`, tested with `phone_shot.mjs`, sent as a private artifact.
 
 ## What went wrong, and the rule
@@ -31,13 +31,17 @@ Read this before any humanoid. Done on 2026-12-21 and 22. Result liked by the us
 | GLB of 44.7 MB refused (30 MB limit) | tool | Send the light version |
 | Kimodo's own GLB export fails with an absolute `-OutDir` | tool | Ignore it: the two `.f32` files are enough |
 
-## Limits measured on this rig (do not promise more)
-`stretch_test.py`: share of edges stretched by more than 25%.
-- Walk: fine to look at; sleeves about 5%, legs 2%, face 0%.
-- **Arms raised: sleeves 13%, some edges x4: not usable yet.** Sword swing: sleeves 7-9%.
-- **Crouch and run: the thigh goes through the skirt.** The skirt follows the legs at 65% at most and has no bones of its own.
-- Walk: the swinging foot grazes the floor on some frames, soles sink by up to 0.014 (height = 2).
-Next fixes, not done: skirt bones, better sleeve weights at the shoulder, cracks on the boots, uneven quilting on the sleeves, irregular bottom of the neck.
+## Second round: arms, skirt, relief (same day)
+The user refused the limits of the first rig ("fix all that"). agy said NO-GO twice. First: arms through the pauldrons, skirt open like a lampshade. Then: torn sleeve edge and plain filler visible under the raised arms, from behind. All four were real, all fixed; Claude had missed the last two because the numbers were good. How each one was solved: `rigging.md`, "Armour, sleeves and skirts".
+
+`stretch_test.py`, share of edges stretched by more than 25%, worst frame:
+| | First rig | Now |
+|---|---|---|
+| Sleeves, arms raised (test pose) | 13.2%, longest x4 | 2.9%, longest x1.3 |
+| Sleeves, worst of the 5 clips | not measured | 5.9% (Cheer) |
+| Skirt points inside the legs | clearly visible | 0.8% at most (limit 2%) |
+| Face | 0% | 0% |
+"Longest" = 99th percentile. Still visible if you look for it: in a very deep squat the skirt stays stiff and touches the left pouch; when an arm reaches across the chest the shoulder pad leaves a gap behind (agy points not fixed); the cloth stretches a little on the skirt in the crouch (10%), soles sink by up to 0.020 in the run (height = 2).
 
 ## Files
-Output folder `~/Documents/3d_models/compare/`: `knight_parts/` (generated parts), `knight_head/`, `knight_anim/walk/` (raw motion), `humanoid/knight_v2.glb` (full), `knight_v2_light.glb`, `knight_walk.glb` (rigged, walking), `knight_walk.gif`, `comparaison_v1_v2.png`, `phone_viewer/`. Part images: `C:/Users/Public/3d_staging/compare/part_*.png`.
+Output folder `~/Documents/3d_models/compare/`: `knight_parts/` (generated parts), `knight_head/`, `knight_anim/walk/` (raw motion), `humanoid/knight_v3.glb` (full, normal maps), `knight_v3_light.glb`, `knight_v3_anim.glb` (rigged, 5 clips), `knight_roblox/`, `phone_viewer/`. Raw motions: `knight_anim/{walk,run,sword,crouch,cheer}/`. Part images: `C:/Users/Public/3d_staging/compare/part_*.png`.
