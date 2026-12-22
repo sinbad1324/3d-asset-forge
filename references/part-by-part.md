@@ -1,6 +1,6 @@
 # Complex objects: generate part by part
 
-Status: VALIDATED on one knight, static model only: head swap (2026-12-21), then 5 more generated parts + modelled accessories (2026-12-22). Not rigged or animated yet. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.
+Status: VALIDATED on one knight, static model only: head swap (2026-12-21), then 5 more generated parts + modelled accessories (2026-12-22). Rigged and walking since 2026-12-22: full story in `case-knight.md`. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.
 
 ## Why
 The image-to-3D model has a fixed detail budget per image,, texture is capped at 512 px per view on this PC, and the texture stage cuts EVERY generation to 40,000 faces. N parts = N budgets. A part that is small in the image gets almost nothing, and higher settings do not fix it. Knight at max settings: body good, but the head (about 1/8 of the image height) had no sculpted eyes or mouth, mismatched painted eyes, skin colour bleeding onto the hair. The texture stage also remeshed 800k vertices down to 26k (about 3.8k for the head).
@@ -66,6 +66,7 @@ Parts can come out of the generator tilted or turned (three-quarter image): meas
 - Removing the old head by colour only: old cheek and lips poked through, holes in the collar. Remove by position relative to the new head.
 - That position test is wrong far from the head (open mesh edges) and holed the shoulder armour: limit it to the neck radius.
 - Loosening the skin-colour threshold ate the brown collar: keep it strict and only at the centre of the neck.
+- Hair or colour fixes by colour threshold also hit the face: protect the face texels.
 - Generated skin roughness looks like plastic: roughness 0.7, metallic 0 on the head.
 - A cut by |x| over the whole height also cut the boot toes: limit every cut to its own height range.
 - Reusing old legs: texture hidden under the old skirt is black. Cut just below the old hem, extrude the open edge upwards with a plain material.

@@ -14,7 +14,7 @@ Load first: `atlas-3d-texturing`. Consult agy Neon (high) on colour and roughnes
 - Flat belly colour under the mantis wing copy: reads as a skirt. Take the UV of the nearest abdomen flank vertex.
 - Guessing colours instead of measuring them on the photo.
 - Capping wings with flat fills: flat patches of colour.
-- Decimating with Blender's Decimate: tears UV seams. Use MeshLab texture-preserving decimation.
+- Decimating with Blender's Decimate can tear UV seams (light on the knight, visible on insects): check close-ups, else use MeshLab texture-preserving decimation.
 
 ## Optional check
 Weight visualisation in colour (red = 1, blue = 0) per bone to debug skinning before colouring. Confirm with the user if wanted as part of the QA gate.

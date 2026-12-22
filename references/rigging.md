@@ -19,6 +19,8 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - Capping thin wings with flat triangle fills (paints flat patches). Cap only planar cut loops of body and limbs.
 - Wing "copy" threshold at 50%: one part holds both wings, each side is about 25%. Use 20%.
 - Majority vote per P3-SAM part without a purity test: legs swallowed (19 pieces instead of 35). Vote only if at least 85% of faces agree, and always assert the piece count (ant 35, mantis 34, dragonfly 35).
+- Humanoid face stretched while walking (the user saw it, not Claude): chin and jaw were weighted to the neck, the rest to the head. The WHOLE face is 100% on the head bone; blend only below the chin. Check face close-ups on ANIMATED frames, next to the reference, never only in the rest pose.
+- Head size and head tilt not measured: compare head height / total height with the reference, and level the head on average after a retarget.
 - Joint limits only in the spec, not enforced: head yaw +-120.
 
 ## QA gate

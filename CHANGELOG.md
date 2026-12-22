@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.2.0 (2026-12-22)
+Premier personnage riggé et animé, et avis de Gemini obligatoires.
+- **Règle n°1 : demander l'avis d'agy à chaque étape** (`references/ask-agy.md` : 8 points de contrôle, quoi envoyer, quoi demander, demande prête à copier).
+- `references/case-knight.md` : histoire complète du chevalier, erreurs, limites mesurées, fichiers.
+- `rig_humanoid.py` + `chevalier_humanoid.json` : rig, poids, mouvement Kimodo, boucle propre.
+- `stretch_test.py` : détecte les étirements sur l'animation et sur 5 poses difficiles. Validé : échoue sur l'ancien visage étiré, passe sur le corrigé.
+- `lighten.py`, `check_walk.py`, `anim_shots.py`, `phone_viewer.html`, `phone_shot.mjs`.
+- Corrigé : visage étiré pendant la marche, tête trop grande, tête penchée en arrière.
+
+### Limites connues
+- Bras levés : manches très étirées. Accroupi ou en course : les cuisses traversent la jupe.
+- Rig testé sur un seul personnage et une seule marche.
+- Pas validé : normal map, export Roblox, scripts copiés des anciens skills, arrêt automatique de `generate.py`.
+
 ## v1.1.0 (2026-12-22)
 Premier personnage complet assemblé en plusieurs pièces (chevalier, modèle statique).
 - 5 pièces générées (tunique, plastron, épaulière, avant-bras + main, sacoche), plus la tête, les jambes gardées et les accessoires modélisés dans Blender.

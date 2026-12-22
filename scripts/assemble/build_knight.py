@@ -36,7 +36,17 @@ def tint(o, sat, mul, only=None):  # base colour texture: saturation and per-cha
 # --- kept from the first model: legs and boots, head
 old = load(D+'/humanoid/knight_assembled.glb', 'old')
 head = next(o for o in old if o.name.startswith('Head')); legs = next(o for o in old if o.name.startswith('Body')); legs.name = 'Legs'
-tint(head, .9, (.62, .60, .60), only=lambda q: (q[:, :3].max(1) < .55) & (q[:, 0]-q[:, 2] < .16))   # hair only: dark and grey-brown
+def skin_texels(o, inside):   # texture pixels used by the faces whose centre satisfies inside()
+    im = bsdf(o.data.materials[0]).inputs['Base Color'].links[0].from_node.image; W, H = im.size; m = np.zeros(W*H, bool); uv = o.data.uv_layers.active.data
+    t = np.array([(i/12, j/12, 1-(i+j)/12) for i in range(13) for j in range(13-i)])
+    U = np.array([[uv[l].uv[:] for l in f.loop_indices[:3]] for f in o.data.polygons if inside(f.center)]); q = (t @ U).reshape(-1, 2)
+    x, y = (q[:, 0]*W).astype(int) % W, (q[:, 1]*H).astype(int) % H
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1): m[((y+dy) % H)*W+(x+dx) % W] = True
+    return m
+face_px = skin_texels(head, lambda c: c.y < .03 and c.z < .865)   # keep eyes, brows and jaw out of the hair tint
+tint(head, .9, (.62, .60, .60), only=lambda q: (q[:, :3].max(1) < .55) & (q[:, 0]-q[:, 2] < .16) & ~face_px)   # hair only: dark and grey-brown
+for v in head.data.vertices: v.co = Vector((v.co.x*.96, v.co.y*.94, .665+(v.co.z-.665)*.92))   # head was 15.6 % of the height, reference 14.4 %; scaled from the collar
 CUT = -0.215   # just under the old skirt hem
 cut(legs, lambda c: c.z < CUT and (abs(c.x) < 0.30 or c.z < -0.5))
 # extend the open thighs up under the new skirt (hidden part, plain trouser colour)

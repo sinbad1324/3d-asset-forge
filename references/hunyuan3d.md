@@ -46,7 +46,7 @@ It never outputs separate pieces: overlapping things come out welded. Separate t
 1. Close-ups, textured AND clay: `scripts/qa/closeup.py`. Never judge from a full view.
 2. Tick the detail inventory line by line.
 3. Usual fixes: plastic skin = roughness 0.7, metallic 0; wrong tone at a joint = `coloring.md`; relief lost by the 40k cut = bake a normal map from the `_shape.glb` (idea, not tested yet).
-4. Models come out facing -Y in Blender, about 2 units high whatever the object: rescale each part on the whole-object reference.
-5. Total faces = 40k per part: always decimate for a game (MeshLab, not Blender's Decimate).
+4. Parts drawn in three-quarter view come out turned or tilted: straighten them (PCA) before placing. Models come out facing -Y in Blender, about 2 units high whatever the object: rescale each part on the whole-object reference.
+5. Total faces = 40k per part: always decimate for a game. `scripts/export/lighten.py` (Blender Decimate) took the knight from 379k to 60k triangles with only a few dark ticks on UV seams and small cracks on the boots; MeshLab's texture-preserving decimation is safer when seams show.
 
 Licence: no rights in the EU, UK or South Korea; commercial use under 1M monthly users. Remind the user before publishing or selling.
