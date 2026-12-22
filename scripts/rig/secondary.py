@@ -20,7 +20,7 @@ def fit(verts, rule, joints):
     a = np.radians(np.arange(LINES)*360/LINES); out = np.stack((-np.sin(a), -np.cos(a), 0*a), 1); base = np.array([c[0], c[1], 0])
     top, hem = (base+out*r[:, None]+[0, 0, z] for r, z in zip(rings, (rule['top'], rule['hem'])))
     legs = [[s+a_, s+a_, s+b, *rule[k]] for s in ('Left', 'Right') for a_, b, k in (('Leg', 'Shin', 'thigh'), ('Shin', 'Foot', 'shin'))]
-    return {'top': top.tolist(), 'hem': hem.tolist(), 'out': out.tolist(), 'part': rule['part'], 'reach': rule.get('reach', 9), 'legs_part': rule.get('legs_part'), 'gravity': rule.get('gravity', GRAVITY), 'margin': rule.get('margin', .012),
+    return {'top': top.tolist(), 'hem': hem.tolist(), 'out': out.tolist(), 'part': rule['part'], 'reach': rule.get('reach', 9), 'max': rule.get('max', 100), 'legs_part': rule.get('legs_part'), 'gravity': rule.get('gravity', GRAVITY), 'margin': rule.get('margin', .012),
             'legs': [[b, list(joints[p]), list(joints[q]), r0, r1] for b, p, q, r0, r1 in legs]}
 def weights(co, rule):
     """Hips above the ring, then the two nearest panels."""
@@ -46,7 +46,7 @@ def angles(s, D):
         for l in range(LINES):
             miss = need[l]-(1-f[l])*th[i[l]]-f[l]*th[j[l]]
             if miss > 1e-3: k = miss/((1-f[l])**2+f[l]**2); th[i[l]] += (1-f[l])*k; th[j[l]] += f[l]*k
-    return np.minimum(th, ANGLES[-1])
+    return np.minimum(th, np.radians(s.get('max', 100)))      # max: heavy cloth sags between the thighs instead of standing out like a board
 def smooth(T, loop):
     """Over time: hold the maximum of 3 frames, then a soft blur, so that panels never snap."""
     k = np.exp(-.5*(np.arange(-4, 5)/1.6)**2); k /= k.sum(); mode = 'wrap' if loop else 'edge'

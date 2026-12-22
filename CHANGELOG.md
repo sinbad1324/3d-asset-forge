@@ -17,7 +17,7 @@ Les limites de la v1.2.0 sont corrigées, et tout le skill se teste en une comma
 - Corrigé : fissures des bottes, chemins cassés de `roblox_export.py` et `test_limits.mjs`, seuils de `qa_gate.py`. Supprimé : `gen3d.py`, inutilisable.
 
 ### Limites connues
-- Combattant : au pire 15,6 % d'arêtes étirées sur la tunique (elle se plie au-dessus de la ceinture), 11,5 % sur tout le corps, 0 % sur le visage. Pans de ceinture collés à la tunique, petites marques de couleur près des emmanchures.
+- Combattant : au pire 15,6 % d'arêtes étirées sur la tunique (elle se plie au-dessus de la ceinture), 11,5 % sur tout le corps, 0 % sur le visage. Pans de ceinture collés à la tunique, petites marques de couleur près des emmanchures. Accroupi très bas, le pan avant de la tunique reste raide sur les cuisses (Gemini : NO-GO pour ce seul point, le reste est bon).
 - Export Roblox relu dans Blender, **jamais importé dans Roblox Studio**.
 - Accroupi très bas : jupe un peu raide, elle touche la sacoche gauche. Bras croisé devant le torse : un jour derrière l'épaulière.
 

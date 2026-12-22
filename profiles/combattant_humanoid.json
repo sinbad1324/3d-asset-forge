@@ -20,6 +20,6 @@
     ["RightToeBase", "RightFoot", "RightToeEnd"]
   ],
   "half_bones": {"RightArmSwing": ["RightShoulder", "RightArm", 1.0, "RightForeArm", 180], "RightArmTwist": ["RightArmSwing", "RightArm", 0.5]},
-  "skirt": {"part": "Coat", "legs_part": "Legs", "center": [0, 0.015], "top": 0.10, "hem": -0.19, "reach": 0.36, "margin": 0.06, "thigh": [0.15, 0.16], "shin": [0.15, 0.12]},
+  "skirt": {"part": "Coat", "legs_part": "Legs", "center": [0, 0.015], "top": 0.10, "hem": -0.19, "reach": 0.36, "max": 96, "margin": 0.06, "thigh": [0.15, 0.16], "shin": [0.15, 0.12]},
   "parts": {"Legs": {"auto": true, "chin": 9, "crotch": -0.22, "pelvis": -0.19, "pelvis_k": 0.95, "only": ["Hips", "Leg", "Shin", "Foot", "Toe"]}, "Coat": {"auto": true, "chin": 9, "neck": 0.655, "belt": 0.17, "belt_fade": 0.14, "crotch": -0.22, "vest": {"color": [0.45, 0.09, 0.09], "arm": 0.4, "soft": 25}}, "Arm": {"auto": true, "chin": 9, "crotch": -9, "only": ["Arm", "ForeArm", "Hand"]}, "Head": {"rigid": {"Head": 1}}}
 }
