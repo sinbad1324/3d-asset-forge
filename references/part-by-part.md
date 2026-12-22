@@ -1,13 +1,13 @@
 # Complex objects: generate part by part
 
-Status: VALIDATED on one knight (2026-12-21), static model only: not rigged or animated yet. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.
+Status: VALIDATED on one knight, static model only: head swap (2026-12-21), then 5 more generated parts + modelled accessories (2026-12-22). Not rigged or animated yet. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.
 
 ## Why
 The image-to-3D model has a fixed detail budget per image,, texture is capped at 512 px per view on this PC, and the texture stage cuts EVERY generation to 40,000 faces. N parts = N budgets. A part that is small in the image gets almost nothing, and higher settings do not fix it. Knight at max settings: body good, but the head (about 1/8 of the image height) had no sculpted eyes or mouth, mismatched painted eyes, skin colour bleeding onto the hair. The texture stage also remeshed 800k vertices down to 26k (about 3.8k for the head).
 
 The same knight's torso, first judged "very good" from a full-body render, was bad in close-up: no quilting in the geometry, belly straps turned into scribbles, buckles melted, dagger missing. A part can be LARGE and still fail because it carries too many details.
 
-Status of the multi-part plan below (torso, armour, hands): NOT TESTED yet, only the head swap is. Pixel thresholds come from agy, unverified.
+The multi-part plan below was run on 2026-12-22 (tunic, breastplate, pauldron, forearm + hand, pouch: 10-15 min of GPU each) and fixed the torso, armour and hands. Pixel thresholds come from agy, unverified.
 
 ## Step 1: detail inventory (before generating anything)
 List every visible detail of the reference image in a table: detail | size in the image (px) | body part | route A/B/C | present in clay? | present in texture? The last two columns are filled after generation, one line at a time, on close-ups. A missing line = defect. This list is what would have caught the missing dagger.
@@ -44,7 +44,8 @@ Ask for a NEW image of the part alone, never a raw crop:
 - same design, colours, style and angle as the reference; part fills 80-90% of a square image; plain background; flat light; no highlights;
 - REMOVE whatever covers it (arms, pauldrons, belt, hair) and draw the hidden surface cleanly; also remove details going to route B, or the AI bakes strap ghosts into the cloth;
 - no cast shadow left behind by removed parts; clean finished openings (collar, armhole, cuff), no torn or faded edge.
-Claude checks every image against the reference before spending GPU time.
+Claude checks every image against the reference before spending GPU time: compare SILHOUETTE, LENGTH and PROPORTIONS, not only quality. The first knight breastplate image was beautiful but wrong (long, waist flange, neck ring). To correct it, describe the exact shape and name what must NOT be there.
+Parts can come out of the generator tilted or turned (three-quarter image): measure the main axis (PCA) and straighten before placing.
 
 ## Step 5: generate, assemble, check
 1. The whole object is generated first: it is the reference for scale, position and colour.
@@ -57,6 +58,7 @@ Claude checks every image against the reference before spending GPU time.
 ## Tools
 - `scripts/generate/generate.py <image> <out_dir> <name>`: one part, shape + texture at max settings (`hunyuan3d.md`).
 - `scripts/assemble/swap_head.py -- body.glb head.glb out.glb` (Blender). SCALE, CHIN, nose heights and radii are MEASURED FOR THE KNIGHT: re-measure on close-ups for another character.
+- `scripts/assemble/build_knight.py -- <compare_dir> out.glb` (Blender): full example with 5 generated parts. REUSE its helpers: `strap`, `ring` (belt that follows the body), `buckle`, `rivet`, `prism` (dagger), `mirror`, `tint`, `cut`. All positions are measured for the knight. It is a script, so a fix = edit one number and rerun in seconds.
 - `scripts/qa/closeup.py -- model.glb out_prefix tex|clay [angle offset] [full]` (Blender, CPU): 3 views; offset 180 = back; last argument `z,size` = any zone as fractions of the height (torso `0.7,0.38`).
 
 ## Mistakes made on the knight (do not repeat)
@@ -65,3 +67,10 @@ Claude checks every image against the reference before spending GPU time.
 - That position test is wrong far from the head (open mesh edges) and holed the shoulder armour: limit it to the neck radius.
 - Loosening the skin-colour threshold ate the brown collar: keep it strict and only at the centre of the neck.
 - Generated skin roughness looks like plastic: roughness 0.7, metallic 0 on the head.
+- A cut by |x| over the whole height also cut the boot toes: limit every cut to its own height range.
+- Reusing old legs: texture hidden under the old skirt is black. Cut just below the old hem, extrude the open edge upwards with a plain material.
+- Cloth poking through armour: shrink the cloth a little under the rigid shell, do not inflate the shell.
+- Shell parts leave see-through gaps from behind (pauldrons): add plain padding inside. Always render the BACK.
+- Straps and dagger floated over a flared skirt: fit a line on the surface and lean them along it.
+- Generated textures can hold stray patches (yellow on a steel plate) and parts drift in colour (rusty, bluish steel): fix the texels, then lower the saturation to match the reference.
+- About 379,000 faces for the assembled knight: fine for a viewer, far too heavy for a game. A light version is a separate step.
