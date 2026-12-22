@@ -21,6 +21,13 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - **Sew before anything else**: glTF import cuts the mesh at every UV seam. Decimating or unwrapping it like that gives cracks and thousands of UV islands (`clips.sew`).
 
 ## Mistakes already made (do not repeat)
+- **Tuning weights on cloth welded to skin.** On the fighter I spent a dozen variants on the shoulders; the user saw it at once ("weak weights") and agy named the cause: the vest had no real edge. If two materials move differently, CUT them into two parts first (`split_coat.py`), then rig. Weights cannot fix a missing cut.
+- **No clavicles, two spine bones, one twist-free arm** on a sleeveless character: shoulders look pinched and caps stand up like wings. Default for a humanoid: Spine1, Spine2, Chest, clavicle, ArmSwing + ArmTwist, and the twist grows along the arm (none at the shoulder).
+- **Shoulder pivot**: it belongs at the centre of the round shoulder. 3 cm too high made a bump come through the vest when running.
+- **Different weights on coincident vertices** (UV seams): the cloth tears. One value per POSITION, not per vertex.
+- **Recolouring a face with a different UV spot per corner**: the face shows everything that lies between the spots. One spot per face.
+- **Trusting a number without looking at which points it counts**: "7.8 % of the skirt in the legs" was in fact the left hand inside the hip. Print where the bad points are before fixing.
+- Automatic weights failed on 100% of a body whose old head had been removed: the sealed voxel copy of an OPEN mesh falls into 181 crumbs. `rig_humanoid.py` now closes every hole first and stops if the copy is not one volume. Found only because a SECOND character was tried: one good model does not validate a script.
 - Shipping an unverified rig: stretched sheets, torn cuts, bad weights, again and again.
 - Soft skinning with geodesic weights on a fused AI mesh: stretched curtains wherever parts touch.
 - Promising that Hunyuan3D makes separate parts.

@@ -57,7 +57,9 @@ Parts can come out of the generator tilted or turned (three-quarter image): meas
 
 ## Tools
 - `scripts/generate/generate.py <image> <out_dir> <name>`: one part, shape + texture at max settings (`hunyuan3d.md`).
-- `scripts/assemble/swap_head.py -- body.glb head.glb out.glb` (Blender). SCALE, CHIN, nose heights and radii are MEASURED FOR THE KNIGHT: re-measure on close-ups for another character.
+- `scripts/assemble/attach_head.py -- body_ok.glb head.glb out.glb chin=<z> headchin=<fraction>` (Blender): **use this one for a new character**. Body prepared by `find_joints.py`. It scales the head on the old one, keeps the neck of the BODY (the neck of a head image comes out torn), cuts both on a slope from chin to nape and tucks the edge under the new skin.
+- `scripts/assemble/split_coat.py -- full.glb split.glb color=<r,g,b of the coat> top=<z just above the hem> [arms=<x of the armhole>]` (Blender), after `attach_head.py`: cuts a one-piece body into Coat, Legs, Arm_L, Arm_R by the COLOUR of the cloth, rebuilds what was hidden (top of the trousers, round shoulders, skin inside the armholes) and repaints stray skin spots. Look at every part alone before rigging.
+- `scripts/assemble/swap_head.py -- body.glb head.glb out.glb` (Blender), older, knight only. SCALE, CHIN, nose heights and radii are MEASURED FOR THE KNIGHT: re-measure on close-ups for another character.
 - `scripts/assemble/build_knight.py -- <compare_dir> out.glb` (Blender): full example with 5 generated parts. REUSE its helpers: `strap`, `ring` (belt that follows the body), `buckle`, `rivet`, `prism` (dagger), `mirror`, `tint`, `cut`. All positions are measured for the knight. It is a script, so a fix = edit one number and rerun in seconds.
 - `scripts/qa/closeup.py -- model.glb out_prefix tex|clay [angle offset] [full]` (Blender, CPU): 3 views; offset 180 = back; last argument `z,size` = any zone as fractions of the height (torso `0.7,0.38`).
 

@@ -20,7 +20,7 @@ def fit(verts, rule, joints):
     a = np.radians(np.arange(LINES)*360/LINES); out = np.stack((-np.sin(a), -np.cos(a), 0*a), 1); base = np.array([c[0], c[1], 0])
     top, hem = (base+out*r[:, None]+[0, 0, z] for r, z in zip(rings, (rule['top'], rule['hem'])))
     legs = [[s+a_, s+a_, s+b, *rule[k]] for s in ('Left', 'Right') for a_, b, k in (('Leg', 'Shin', 'thigh'), ('Shin', 'Foot', 'shin'))]
-    return {'top': top.tolist(), 'hem': hem.tolist(), 'out': out.tolist(), 'part': rule['part'], 'legs_part': rule['legs_part'], 'margin': rule.get('margin', .012),
+    return {'top': top.tolist(), 'hem': hem.tolist(), 'out': out.tolist(), 'part': rule['part'], 'reach': rule.get('reach', 9), 'legs_part': rule.get('legs_part'), 'gravity': rule.get('gravity', GRAVITY), 'margin': rule.get('margin', .012),
             'legs': [[b, list(joints[p]), list(joints[q]), r0, r1] for b, p, q, r0, r1 in legs]}
 def weights(co, rule):
     """Hips above the ring, then the two nearest panels."""
@@ -38,7 +38,7 @@ def angles(s, D):
         m = inv @ D[b]; now = _clear(P, np.array(m @ Vector(q0)), np.array(m @ Vector(q1)), r0, r1); rest = _clear(top[:, None]+d[:, None]*(ALONG[None, :, None]*L[:, None, None]), np.array(q0), np.array(q1), r0, r1)
         ok &= (now >= np.minimum(rest, s['margin'])[:, None]-1e-6).all(2)
     g = inv.to_quaternion() @ Vector((0, 0, -1)); q = Vector((0, 0, -1)).rotation_difference(g).to_matrix(); hang = (np.array(q) @ d.T).T      # the rest shape, turned to hang straight down
-    th0 = np.clip(np.arctan2((hang*e).sum(1), (hang*d).sum(1)), ANGLES[0], np.radians(60))*GRAVITY
+    th0 = np.clip(np.arctan2((hang*e).sum(1), (hang*d).sum(1)), ANGLES[0], np.radians(60))*s.get('gravity', GRAVITY)
     ok &= ANGLES[None] >= th0[:, None]-1e-6; need = np.where(ok.any(1), ANGLES[ok.argmax(1)], ANGLES[-1])
     # cloth between two panels moves by the mix of both: raise the two panels just enough for every line (Kaczmarz steps), not to the worst line
     i = np.arange(LINES)//STEP; f = (np.arange(LINES) % STEP)/STEP; f = f*f*(3-2*f); j = (i+1) % N; th = need[::STEP].copy()

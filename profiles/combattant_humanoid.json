@@ -1,0 +1,25 @@
+{
+  "note": "Model cut by attach_head.py then split_coat.py (arms=.2). Joints guessed by find_joints.py, then shoulder, elbow, clavicle and crotch corrected by hand. RIGHT side (x<0), mirrored to the left.",
+  "ground": -1.0,
+  "arms_clear": {"body": 0.24, "thigh": [0.18, 0.18], "hand": 0.06},
+  "joints": {"Hips": [0, 0.009, 0.05], "Spine1": [0, 0.014, 0.172], "Spine2": [0, 0.018, 0.255], "Chest": [0, 0.021, 0.338], "Neck1": [0, 0.024, 0.69], "Head": [0, -0.004, 0.78], "HeadTop": [0, 0, 0.99], "RightLeg": [-0.127, -0.016, -0.03], "RightShin": [-0.175, 0.024, -0.42], "RightFoot": [-0.23, 0.056, -0.87], "RightToeBase": [-0.305, -0.058, -0.965], "RightToeEnd": [-0.325, -0.193, -0.965], "RightShoulder": [-0.07, 0.03, 0.6], "RightArm": [-0.285, 0.06, 0.50], "RightForeArm": [-0.46, 0.06, 0.255], "RightHand": [-0.611, -0.055, 0.067], "RightHandEnd": [-0.75, -0.129, -0.134]},
+  "bones": [
+    ["Hips", null, "Spine1"],
+    ["Spine1", "Hips", "Spine2"],
+    ["Spine2", "Spine1", "Chest"],
+    ["Chest", "Spine2", "Neck1"],
+    ["Neck1", "Chest", "Head"],
+    ["Head", "Neck1", "HeadTop"],
+    ["RightShoulder", "Chest", "RightArm"],
+    ["RightArm", "RightShoulder", "RightForeArm"],
+    ["RightForeArm", "RightArm", "RightHand"],
+    ["RightHand", "RightForeArm", "RightHandEnd"],
+    ["RightLeg", "Hips", "RightShin"],
+    ["RightShin", "RightLeg", "RightFoot"],
+    ["RightFoot", "RightShin", "RightToeBase"],
+    ["RightToeBase", "RightFoot", "RightToeEnd"]
+  ],
+  "half_bones": {"RightArmSwing": ["RightShoulder", "RightArm", 1.0, "RightForeArm", 180], "RightArmTwist": ["RightArmSwing", "RightArm", 0.5]},
+  "skirt": {"part": "Coat", "legs_part": "Legs", "center": [0, 0.015], "top": 0.10, "hem": -0.19, "reach": 0.36, "margin": 0.06, "thigh": [0.15, 0.16], "shin": [0.15, 0.12]},
+  "parts": {"Legs": {"auto": true, "chin": 9, "crotch": -0.22, "pelvis": -0.19, "pelvis_k": 0.95, "only": ["Hips", "Leg", "Shin", "Foot", "Toe"]}, "Coat": {"auto": true, "chin": 9, "neck": 0.655, "belt": 0.17, "belt_fade": 0.14, "crotch": -0.22, "vest": {"color": [0.45, 0.09, 0.09], "arm": 0.4, "soft": 25}}, "Arm": {"auto": true, "chin": 9, "crotch": -9, "only": ["Arm", "ForeArm", "Hand"]}, "Head": {"rigid": {"Head": 1}}}
+}

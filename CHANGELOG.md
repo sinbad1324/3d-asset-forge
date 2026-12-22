@@ -10,10 +10,14 @@ Les limites de la v1.2.0 sont corrigées, et tout le skill se teste en une comma
 - **Roblox** : `roblox_character.py` (une pièce, une texture, un FBX par animation, moins de 20 000 triangles).
 - **Génération** : le faux disque au sol est détecté, nouvel essai automatique.
 - **Page téléphone** : modèle intégré dans la page (`pack_viewer.py`), un bouton par animation.
-- `smoke_test.py` : 14 tests en une minute, dont 3 qui doivent refuser un mauvais modèle. Les scripts repris des anciens skills y passent.
+- **Deuxième personnage** : un combattant (corps en une pièce, tête à part) passe toute la chaîne avec les mêmes 5 animations. `attach_head.py` pose une tête sur un corps.
+- **Vêtements soudés à la peau** : `split_coat.py` sépare la tunique, le pantalon et les bras nus d'un corps en une pièce. Épaules rondes sous une vraie emmanchure, clavicules, ceinture rigide.
+- **Corps large** : `arms_clear` écarte les bras image par image pour que les mains n'entrent pas dans les hanches (10,1 % de points dedans avant, 1,7 % maintenant). `stretch_test.py` le mesure.
+- `smoke_test.py` : 15 tests en une minute, dont 3 qui doivent refuser un mauvais modèle. Les scripts repris des anciens skills y passent.
 - Corrigé : fissures des bottes, chemins cassés de `roblox_export.py` et `test_limits.mjs`, seuils de `qa_gate.py`. Supprimé : `gen3d.py`, inutilisable.
 
 ### Limites connues
+- Combattant : au pire 15,6 % d'arêtes étirées sur la tunique (elle se plie au-dessus de la ceinture), 11,5 % sur tout le corps, 0 % sur le visage. Pans de ceinture collés à la tunique, petites marques de couleur près des emmanchures.
 - Export Roblox relu dans Blender, **jamais importé dans Roblox Studio**.
 - Accroupi très bas : jupe un peu raide, elle touche la sacoche gauche. Bras croisé devant le torse : un jour derrière l'épaulière.
 

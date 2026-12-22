@@ -5,7 +5,7 @@ import bpy, sys, os, math, time, numpy as np
 from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'qa')); import clips
 a = sys.argv[sys.argv.index('--')+1:]; src, high, out, name = a[:4]; opt = dict(x.split('=') for x in a[4:]); T, SIZE, HEIGHT = int(opt.get('tris', 19000)), int(opt.get('size', 2048)), float(opt.get('height', 5.5)); os.makedirs(out, exist_ok=True)
-DENSE = {'Head': 1.7, 'Body': 1.3, 'Legs': 1.6, 'Forearm': 1.3}; TEXEL = {'Head': 1.6}         # shares of triangles and of texture
+DENSE = {'Head': 1.7, 'Body': 1.3, 'Coat': 1.3, 'Arm_': 1.3, 'Legs': 1.6, 'Forearm': 1.3}; TEXEL = {'Head': 1.6}         # shares of triangles and of texture
 MARGIN = max(2, SIZE//256); t0 = time.time(); sc = None
 def sel(obs):
     for o in bpy.data.objects: o.select_set(o in obs)
