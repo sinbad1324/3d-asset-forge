@@ -20,6 +20,6 @@ build() {      # folder, setup file, name of the result (relative path to python
 build hy3dpaint/custom_rasterizer setup_cpu.py custom_rasterizer_kernel; build hy3dpaint/DifferentiableRenderer setup_inpaint.py mesh_inpaint_processor
 f=hy3dpaint/ckpt/RealESRGAN_x4plus.pth; sum=4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1; ok() { [ -f "$1" ] && [ "$(sha256sum "$1" | cut -c1-64)" = $sum ]; }; mkdir -p hy3dpaint/ckpt
 ok $f || { curl -L --fail --retry 5 -C - -o $f.part https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth || true; ok $f.part || fail "$f is incomplete, run this again. Same message twice: delete $f.part first"; mv $f.part $f; }
-cp "$here"/../generate/{run_paint,run_shape,obj2glb,render_glb}.py .
 (cd hy3dpaint && "$py" -c "import sys, torch; sys.path[:0] = ['custom_rasterizer', '.']; import custom_rasterizer_kernel, xatlas, diffusers, pymeshlab, rembg; from DifferentiableRenderer import mesh_inpaint_processor; assert torch.cuda.is_available(), 'no NVIDIA card seen by PyTorch'")
-echo "INSTALLED $dir. The first generation downloads the models (about 18 GB, once). Try: \"$py\" \"$here/../generate/generate.py\" <picture> <out_dir> test"
+"$py" "$here/weights.py" && touch models.ok || fail "the models are incomplete, run this again: it goes on where it stopped"
+echo "INSTALLED $dir. Try: \"$py\" \"$here/../generate/generate.py\" <picture> <out_dir> test"

@@ -1,15 +1,12 @@
 #!/bin/bash
-# usage: run_p3_rig.sh <species_dir> <in.glb> <profile_p3.json> <out_prefix>
-# env: BLENDER (blender.exe path), PIPE (this scripts/blender folder), PYVENV (python of the hunyuan3d venv: has numpy+scipy)
+# usage: run_p3_rig.sh <species_dir> <in.glb> <profile.json> <out_prefix>      the last three are relative to <species_dir>, like the paths inside the profile
+# env, all optional: BLENDER (blender.exe), PYVENV (python with numpy and scipy, default the one of Hunyuan3D), PIPE (this folder)
+set -euo pipefail
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"; PIPE="${PIPE:-$(cd "$(dirname "$0")" && pwd)}"
-PYVENV="${PYVENV:?set PYVENV to the hunyuan3d venv python (needs numpy+scipy)}"
-cd "$1" && python - "$3" <<'PY'
-import json,sys; p=sys.argv[1]; d=json.load(open(p)); b=p.rsplit('.',1)[0]
-d['p3sam'].update(dump=b+'_dump.npz', labels_npy=b+'_labels.npy'); json.dump(d,open(p,'w'))
-PY
-"$BLENDER" -b --factory-startup --python-exit-code 1 --python "$PIPE/rig_generic.py" -- "$2" "$3" "$4" >/dev/null 2>&1      # 1) Blender dumps V,F
-"$PYVENV" -I "$PIPE/p3_prepare.py" "$3" || exit 1                                                        # 2) labels outside Blender (no scipy inside)
-python - "$3" <<'PY'
-import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['p3sam'].pop('dump'); json.dump(d,open(p,'w'))
-PY
-"$BLENDER" -b --factory-startup --python-exit-code 1 --python "$PIPE/rig_generic.py" -- "$2" "$3" "$4" 2>&1 | grep -E "RIGID|Error|Traceback|line "   # 3) rigid rig
+PYVENV="${PYVENV:-${HUNYUAN_DIR:-$HOME/Documents/hunyuan3d}/.venv/Scripts/python.exe}"
+cd "$1"; glb=$2 profile=$3 out=$4 work=$4_profile.json      # your profile is only read; the copy says where the labels are
+copy() { "$PYVENV" -I -c "import json,sys; p,w,o,dump=sys.argv[1:]; d=json.load(open(p,encoding='utf8')); q=d['p3sam']; q.pop('dump',None); q['labels_npy']=o+'_labels.npy'; q.update({'dump':o+'_dump.npz'} if dump=='1' else {}); json.dump(d,open(w,'w'))" "$profile" "$work" "$out" "$1"; }
+rig() { log=$("$BLENDER" -b --factory-startup --python-exit-code 1 --python "$PIPE/rig_generic.py" -- "$glb" "$work" "$out" 2>&1) || { echo "$log" | tail -20; echo "FAILED: $1"; exit 1; }; }
+copy 1; rig "Blender could not read the model or the profile"      # 1) Blender writes the points and faces, then stops
+"$PYVENV" -I "$PIPE/p3_prepare.py" "$work"                          # 2) labels outside Blender (no scipy inside)
+copy 0; rig "the rig"; echo "$log" | grep -E "RIGID|Error|line " || { echo "$log" | tail -20; echo "FAILED: no rigid piece was made"; exit 1; }      # 3) rigid rig

@@ -30,7 +30,7 @@ On the ant, octree 768 looked the same as 512 in a full view: when speed matters
 - Slight 3/4 front view, about eye level. Humanoid body in A-pose, arms away from the body, fingers visible.
 - Thick clear shapes: chunky hair strands, no wisps, no transparent or hair-thin elements.
 - Finished openings (collar, cuff), nothing cropped.
-- Images from agy (`gemini-4-neon-medium` for likeness, `neon-low` for simple props), always redrawn from the same reference. Claude LOOKS at each one before spending GPU time.
+- Images from agy (`gemini-4-neon-medium`), always redrawn from the same reference. Claude LOOKS at each one before spending GPU time.
 
 ## Good at / bad at
 | Good in one piece | Bad: own part, Blender or texture |

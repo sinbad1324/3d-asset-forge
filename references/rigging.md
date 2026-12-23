@@ -3,7 +3,7 @@
 Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, `blender-asset-qa` (QA). If stuck after 2 attempts: agy-rescue takes over (see SKILL.md, takeover rules: agy returns code, Claude saves and runs it).
 
 ## Method
-- **Rigid route** (insects, mechanical): P3-SAM labels on the untextured `*_shape.glb`, then one rigid piece per bone, 100% weight on one bone, no blending. `scripts/rig/run_p3_rig.sh <species_dir> <in.glb> <profile.json> <prefix>`.
+- **Rigid route** (insects, mechanical): P3-SAM labels on the untextured `*_shape.glb`, then one rigid piece per bone, 100% weight on one bone, no blending. First `scripts/p3sam/segment.sh <name>_shape.glb <species_dir>/p3sam`, then `scripts/rig/run_p3_rig.sh <species_dir> <in.glb> <profile.json> <prefix>`. Paths of the profile are relative to `<species_dir>`; start from a copy of `profiles/*_rig.json` and replace every joint by the ones measured on the new model.
 - **Soft route** (organic): per-limb skin weights (`rig_spider.py` pattern). After EVERY re-rig count abdomen-dominant vertices with `|x| > 0.35`: about 100 is right, about 900 means weights leak onto the legs.
 - **Humanoid route**: `rig_humanoid.py` + a profile JSON, see `humanoid-kimodo.md`. First guess of the joints: `find_joints.py`, then the arms from UniRig (`unirig_joints.py`): saves the hand correction.
 - **Automatic route** (quadruped, bird, unknown creature): UniRig then `walk_any.py`, see `unirig.md`.

@@ -4,18 +4,22 @@
 Une autre IA peut installer le skill, le comprendre et reprendre un travail en cours sans avoir vu les conversations.
 - **`job.py`, le carnet de chaque modèle** : 18 étapes dans l'ordre, chacune cochée avec sa preuve, plus les décisions, graines, fichiers et liens. Il refuse de sauter une étape, une preuve vide ou un fichier absent, et **une étape de contrôle sans l'avis d'une autre IA**.
 - **`PROJECT.md`** : but, état, décisions et leurs raisons, suite à faire, erreurs à ne pas répéter. `AGENTS.md` et `CLAUDE.md` y mènent n'importe quelle IA.
+- **Insectes** : les profils complets (`profiles/*_rig.json`), l'installation de P3-SAM et sa commande (`scripts/p3sam/`) sont maintenant dans le dépôt. Découpage de la fourmi : 49 secondes au lieu d'un quart d'heure, résultat identique (le programme d'origine oubliait un réglage et débordait de la carte graphique).
 - **`INSTALL.md` et `doctor.py`** : quoi installer, dans quel ordre, avec les tailles ; le diagnostic dit ce qui manque.
-- **`scripts/hunyuan3d/install.sh`** : Hunyuan3D 2.1 sous Windows sans les outils CUDA (versions figées, deux programmes compilés, quatre fichiers modifiés). Avant, ces changements n'existaient que sur le PC de l'auteur.
+- **`scripts/hunyuan3d/install.sh`** : Hunyuan3D 2.1 sous Windows sans les outils CUDA (versions figées, deux programmes compilés, quatre fichiers modifiés, modèles téléchargés avec reprise après une coupure). Avant, ces changements n'existaient que sur le PC de l'auteur.
 - **Licence MIT**, et `THIRD_PARTY.md` pour le travail des autres et les licences des outils.
 - Avis des autres IA (règle 1) : pourquoi, comment les vérifier, et qui demander quand le quota de Gemini est vide.
 - **Modèle blanc** : `run_paint.py` appelé avec un chemin relatif perdait les couleurs et annonçait « done ». Corrigé, et un modèle sans couleur fait maintenant échouer la génération.
-- **Nom d'utilisateur Windows avec un accent** (« José ») : la compilation, la mise en couleur et l'export Roblox échouaient. Corrigé ; l'export est testé à chaque fois dans un dossier avec un accent.
+- **Nom d'utilisateur Windows avec un accent** (« José ») : la compilation, la mise en couleur et l'export Roblox échouaient. Corrigé ; essayé avec des dossiers et un dossier temporaire accentués, pas avec un vrai compte Windows accentué.
 - **Mémoire** : Hunyuan3D réserve environ 51 Go de mémoire vive pendant la forme. `doctor.py` et `INSTALL.md` le disent maintenant.
-- `smoke_test.py` : 25 tests ; sur un autre PC, ceux qui utilisent les modèles de l'auteur affichent SKIP au lieu d'échouer.
+- Export Roblox : une texture de relief ne remplace plus la rugosité et le métal ; un squelette déplacé ne déplace plus le modèle deux fois.
+- **Licence à connaître** : P3-SAM repose sur les poids de Sonata (Meta), interdits d'usage commercial (CC-BY-NC 4.0).
+- `smoke_test.py` : 25 tests ; sur un autre PC, 5 tournent et les 20 qui utilisent les modèles de l'auteur affichent SKIP.
 
 ### Limites connues
-- Installation testée dans deux dossiers neufs, dont un avec un accent et un espace dans son nom, mais sur le même PC, avec les paquets et les modèles déjà présents. P3-SAM et Kimodo : à la main, en suivant `INSTALL.md`.
-- Relu par Codex, qui ne connaissait pas le projet (contradictions entre documents, défauts du carnet : corrigés) ; pas encore par Gemini (quota épuisé).
+- Marches des animaux : les pattes vont bien tout droit (0,0 % de dérive sur le côté), mais le corps, la tête et la queue bougent trop peu. Gemini Neon leur donne 2 à 4 sur 10. À améliorer dans une prochaine version.
+- Installation testée dans deux dossiers neufs, dont un avec un accent et un espace dans son nom, mais sur le même PC, avec les paquets et les modèles déjà présents. Kimodo : à la main, en suivant `INSTALL.md`.
+- Relu par Codex, qui ne connaissait pas le projet (contradictions entre documents, défauts du carnet : corrigés) et par Gemini Carbon, qui a refusé la première version : ses points vérifiés sont corrigés.
 
 ## v1.4.0 (2026-12-23)
 UniRig installé, testé sur 12 modèles et intégré là où il apporte vraiment quelque chose. La méthode de reconstruction de l'utilisateur devient la référence du skill.

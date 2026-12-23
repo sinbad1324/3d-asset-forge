@@ -43,7 +43,7 @@ assert r.returncode == 0
 
 # 3. import, weights from the full mesh, rig it
 bpy.ops.wm.obj_import(filepath=low_obj, forward_axis='Y', up_axis='Z')
-low = bpy.context.selected_objects[0]; low.name = name
+low = bpy.context.selected_objects[0]; src.name = name+'_full'; low.name = name      # free the name first, or Blender adds .001
 low.data.materials.clear(); low.data.materials.append(mat)
 for g in src.vertex_groups:
     low.vertex_groups.new(name=g.name)
@@ -58,7 +58,7 @@ bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)   # Roblox: max 4 influences
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')
-low.parent = arm
+low.parent = arm; low.matrix_parent_inverse = arm.matrix_world.inverted()      # a moved or turned skeleton must not move the mesh twice
 low.modifiers.new('Armature', 'ARMATURE').object = arm
 bpy.ops.object.shade_smooth()
 bpy.data.objects.remove(src)
@@ -75,15 +75,19 @@ def save(arr, fname, colorspace):
     im.colorspace_settings.name = colorspace
     im.pixels[:] = arr.ravel(); im.filepath_raw = os.path.join(out, fname); im.file_format = 'PNG'; im.save()
     print('MAP', fname)
+def feeds(n): return set().union(*({l.to_socket.name} if l.to_node.type == 'BSDF_PRINCIPLED' else feeds(l.to_node) for o in n.outputs for l in o.links))      # inputs of the material reached by a texture, also through a mix or a tint
 for n in mat.node_tree.nodes:
     if n.type != 'TEX_IMAGE' or not n.image:
         continue
+    to = feeds(n)
+    if not to & {'Base Color', 'Roughness', 'Metallic'}: print('MAP ignored (normal, occlusion...):', n.image.name); continue
     img = n.image.copy(); img.scale(1024, 1024)
     px = np.array(img.pixels[:], dtype=np.float32).reshape(1024, 1024, 4)
-    if any('Base Color' in l.to_socket.name for l in n.outputs[0].links):
+    if 'Base Color' in to:
         save(px, f'{name}_color.png', 'sRGB')
     else:  # glTF packed: G = roughness, B = metallic -> two greyscale maps
-        for ch, fname in ((1, f'{name}_roughness.png'), (2, f'{name}_metalness.png')):
+        for ch, socket, fname in ((1, 'Roughness', f'{name}_roughness.png'), (2, 'Metallic', f'{name}_metalness.png')):
+            if socket not in to: continue      # a separate grey picture has the same value in every channel
             g = np.repeat(px[..., ch:ch + 1], 3, axis=2); g = np.concatenate([g, np.ones_like(g[..., :1])], 2)
             save(g, fname, 'Non-Color')
 

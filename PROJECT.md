@@ -1,10 +1,10 @@
 # PROJECT: read this first to take over
 
-For any AI (Claude, Codex, Gemini) or person who continues this project without having seen the conversations. Order: this file, then `SKILL.md`, then the reference named by the step you are at.
+For any AI or person who continues this project without having seen the conversations. Order: this file, then `SKILL.md`, then the reference named by the step you are at.
 
 ## In one minute
 **Goal**: from a text, a photo or a mesh to a model for a game (shape, colours, skeleton, animation), on the user's own PC, faithful to the picture.
-**How**: a chef (Claude) directs four tools and checks everything with scripts and pictures.
+**How**: a chef (Claude, or the AI that opened this folder) directs the five tools below and checks their results with scripts and pictures.
 
 | Tool | Does | Never use it for |
 |---|---|---|
@@ -12,7 +12,7 @@ For any AI (Claude, Codex, Gemini) or person who continues this project without 
 | Blender 5.2, without window | assembly, skeleton, animation, checks, export | |
 | UniRig | skeleton of animals, arms of humanoids | insects, blocky characters |
 | Kimodo | human movements | animals |
-| Gemini (`agy`) | pictures, and a critic at every step | deciding alone |
+| Gemini (`agy`) | pictures, and a critic at every checkpoint | deciding alone |
 
 ## How to work, every time
 1. First time on this PC: `python scripts/doctor.py`. Something missing: `INSTALL.md`.
@@ -28,9 +28,9 @@ For any AI (Claude, Codex, Gemini) or person who continues this project without 
 | Rules, roles, phases | `SKILL.md` |
 | The author's method, 16 steps from pictures to model (explains the 18 steps of `job.py`) | `references/reconstruction.md` |
 | Cutting into parts, repeated parts, flat parts | `references/part-by-part.md` |
-| Generator: settings, limits measured | `references/hunyuan3d.md`, `gpu-settings.md` |
+| Generator: settings, limits measured | `references/hunyuan3d.md`, `references/gpu-settings.md` |
 | Which route for which subject | `references/routes.md` |
-| Skeleton, weights, mistakes made | `references/rigging.md`, `unirig.md`, `humanoid-kimodo.md` |
+| Skeleton, weights, mistakes made | `references/rigging.md`, `references/unirig.md`, `references/humanoid-kimodo.md` |
 | Colours | `references/coloring.md` |
 | When and how to ask Gemini | `references/ask-agy.md` |
 | A complete example with its errors | `references/case-knight.md` |
@@ -53,19 +53,22 @@ Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
 ## State (2026-12-23, v1.5.0)
-- Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan; feathers, folded wings and flight of the toucan.
+- Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
 - Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon (no eye, melted teeth, two horns instead of three, back too blue).
 - Not tried by anyone else yet: `scripts/hunyuan3d/install.sh` was run in a fresh folder on the author's PC, with the packages and models already there; a PC without anything was never tried.
 - Licence: MIT, chosen by the author on 2026-12-23 (`LICENSE`). Code of others, and the tools that keep their own licence: `THIRD_PARTY.md`. Adding code of someone else: check its licence and add it there first.
 - Giraffe and toucan are example models of UniRig; the first pictures of the leopard and the dragon are examples of Hunyuan3D.
 
 ## To do, in this order
-1. Dragon in parts: head, body, one claw, one spike (the author makes the four pictures).
+The pictures, models and notebooks named here are on the author's PC only: points 1 to 3 are for them.
+1. Dragon in parts. First plan: head, body, one claw, one spike (four pictures by the author). Gemini Neon refused it: legs, toes and tail in one piece melt; it proposes eight parts. The author has to choose; details in the notebook of the job.
 2. Head of the leopard, from a picture without whiskers; whiskers added in Blender.
 3. Hand of the fighter: the restored picture waits for the author's yes.
 4. Import a character into Roblox Studio: files are written and read back, never imported.
-5. Never tried: a dragon with wings, a snake, a fish.
-6. A final review of v1.4.0 and later by Gemini Carbon: its last answer was "not yet", its points were corrected, it has not looked again.
+5. Walks of animals, more alive. Gemini Neon (2026-12-23) gave 2 to 4 out of 10. Wrong about the feet (it saw them drift sideways; measured: 0.0 % of the height on the leopard and the dragon). Right about the rest: the body hardly moves (dragon 0.4 % of the height up and down, leopard 1.3 %), no weight on the standing leg, still head, low paws, tail always bent to the same side. Correct `scripts/anim/walk_any.py`, with a measure for each.
+6. Never tried: a dragon with wings, a snake, a fish.
+7. Tests without the author's models: on another PC only 5 of the 25 run. A small free model per route would let the others run.
+8. Export: normal and occlusion maps are ignored by `roblox_export.py`.
 
 ## Changing this skill
 1. Reproduce the defect and MEASURE it.
@@ -74,7 +77,7 @@ Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `
 4. Write the lesson in the right `references/` file, and in RULE 2 of `SKILL.md` if the user saw it first.
 5. `python scripts/smoke_test.py <empty folder>`: everything PASS. SKIP = the author's models are not on this PC (they are not in this repository); say it.
 6. Ask another AI that has not seen your work to read the change (RULE 1).
-7. Update "State" and "To do" above and `CHANGELOG.md`. Version: vX.Y.0 for something new, vX.Y.Z for a correction. The author says yes to each release. Then: `git add -A`, `git commit`, `git tag -a vX.Y.0 -m vX.Y.0`, `git push origin main vX.Y.0`, `gh release create vX.Y.0 --notes-file <the part of CHANGELOG.md>`, and run the tests from a fresh `git clone`.
+7. Update "State" and "To do" above and `CHANGELOG.md`. Version: vX.Y.0 for something new, vX.Y.Z for a correction. The author says yes to each release. Then: `git status`, `git add <each file you changed>` (never `-A`: models, pictures and notebooks of users must not leave the PC), `git commit`, `git tag -a vX.Y.0 -m vX.Y.0`, `git push origin main vX.Y.0`, `gh release create vX.Y.0 --notes-file <the part of CHANGELOG.md>`, and run the tests from a fresh `git clone`. Not the author? Work in your own fork and propose a pull request.
 8. No personal data, no model, no key: this repository is PUBLIC.
 
 ## Mistakes of earlier sessions, not to repeat
@@ -85,4 +88,5 @@ Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `
 - Working alone for hours without asking the second model.
 - Announcing a correction after testing only half of it: "works with an accent" was true for the installation, not for the colours nor the export. Run the whole chain, then speak.
 - pymeshlab and OpenCV refuse every path with an accent, even a relative one: give them a plain temporary folder (see `scripts/generate/run_paint.py`).
+- Accepting "it takes 15 minutes": P3-SAM overflowed the card into the memory of the PC. A card that says 99 % busy at 80 W out of 300 is waiting for memory: look at "shared GPU memory", then give it less at a time.
 - Saying that this repository was private: check with `gh repo view --json visibility`.

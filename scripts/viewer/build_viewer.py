@@ -50,12 +50,12 @@ def main() -> int:
     work_dir = out_path.parent / "_viewer_build"
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    # Install three + esbuild once if node_modules is missing
+    # Downloads three + esbuild once (about 60 MB: ask the user first) if node_modules is missing
     node_modules = work_dir / "node_modules"
     if not (node_modules / "three").is_dir() or not (node_modules / "esbuild").is_dir():
         if not (work_dir / "package.json").is_file():
             run_cmd(["npm", "init", "-y"], work_dir)
-        run_cmd(["npm", "install", "three", "esbuild"], work_dir)
+        run_cmd(["npm", "install", "three@0.187.0", "esbuild@0.28.2"], work_dir)
 
     # Copy viewer_main.js and sibling ES modules (e.g. joint_limits.js) into _viewer_build
     # so esbuild resolves both local imports and node_modules cleanly

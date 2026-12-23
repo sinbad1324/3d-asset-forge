@@ -51,7 +51,7 @@ Proven on a toucan (2026-12-23): 3 pictures of the user -> 169 feathers (94 long
 - One rigid set of weights per feather, taken at its root. The feathers of the hand go on different fingers according to their angle: without that the wing cannot fold, the fan stays open and sticks up.
 - Two pale traps when cutting out: the cream shaft looks like the grey background (separate them by hue, not by brightness), and filling every hole also fills the real slits.
 (Mirroring of solid parts is proven on the knight.)
-Consult agy Neon high on the plan with the reference image, then show the user the part list and the GPU time before launching more than 3 parts.
+Consult agy (Neon medium) on the plan with the reference image, then show the user the part list and the GPU time before launching more than 3 parts.
 
 | Object | Usual cuts | Joints hide in |
 |---|---|---|

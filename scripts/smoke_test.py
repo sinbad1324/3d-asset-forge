@@ -13,7 +13,7 @@ def sh(*c, want=(), out=(), env=None, cwd=None, code=0):
 def blend(f, script, *a, **k): return sh(BL, '-b', *([f] if f else ['--factory-startup']), '--python-exit-code', '1', '--python', f'{K}/{script}', '--', *a, **k)
 def insect(n):
     sp, prof, glb, spec, pieces = INS[n]; d = f'{W}/{n}'; os.makedirs(d+'/rig', exist_ok=True); shutil.copy(f'{M}/{sp}/rig/{prof}.json', d+'/rig/p.json'); p = json.load(open(d+'/rig/p.json')); src = p['p3sam']['shape_path'].replace('_shape.glb', '.glb')
-    t = sh(BASH, f'{K}/rig/run_p3_rig.sh', d, src, 'rig/p.json', 'rig/out', env={'PYVENV': PY, 'BLENDER': BL}, want=['RIGID pieces'], out=[d+'/rig/out.glb']); got = int(t.split('RIGID pieces')[1].split()[0]); assert got == pieces, f'{got} pieces instead of {pieces}'
+    t = sh(BASH, f'{K}/rig/run_p3_rig.sh', d, src, 'rig/p.json', 'rig/out', env={'PYVENV': PY, 'BLENDER': BL}, want=['RIGID pieces'], out=[d+'/rig/out.glb']); assert json.load(open(d+'/rig/p.json')) == p, 'the profile was changed'; got = int(t.split('RIGID pieces')[1].split()[0]); assert got == pieces, f'{got} pieces instead of {pieces}'
     q = blend(None, 'qa/qa_gate.py', d+'/rig/out.glb', f'{K}/../profiles/{spec}.json', d+'/qa', code=None, out=[d+'/qa/out_qa_report.json']); rep = json.load(open(d+'/qa/out_qa_report.json'))
     assert rep['pass'], rep['errors'][:3]
     if n == 'ant': blend(None, 'anim/walk_any.py', d+'/rig/out.glb', d+'/walk.glb', 'legs=6', 'lift=.2', want=['WALK 6 legs']); blend(None, 'qa/check_creature_walk.py', d+'/walk.glb', want=['CREATURE WALK PASS'])
@@ -28,7 +28,9 @@ def spider():         # in a folder with an accent and a space, like C:/Users/Jo
     t = blend(b, 'qa/check_feet.py', want=['FOOT']); blend(b, 'qa/dump_rig.py', d+'/d.npz', out=[d+'/d.npz']); sh(PY, f'{K}/qa/plot_rig.py', d+'/d.npz', d+'/plot.png', out=[d+'/plot.png'])
     blend(b, 'anim/render_anim.py', d+'/walk', 'walk', '1', '9', out=[d+'/walk_009.png']); blend(b, 'color/retouch_dump.py', d+'/tex', want=['IMG base', 'IMG mr']); sh(PY, f'{K}/color/retouch_recolor.py', d+'/tex', out=[d+'/tex/base_new.png'])
     c = d+'/c.glb'; blend(b, 'color/retouch_apply.py', d+'/tex', c, want=['EXPORTED'], out=[c]); sh(sys.executable, f'{K}/viewer/embed_glb.py', c, d+'/game.html', out=[d+'/game.html'])
-    blend(d+'/c.blend', 'export/roblox_export.py', d+'/roblox', 'Spider', want=['EXPORTED', 'TRIS'], out=[d+'/roblox/Spider.fbx', d+'/roblox/Spider_color.png']); return f"{t.count('FOOT')} feet, recoloured, Roblox files written in a folder with an accent"
+    blend(d+'/c.blend', 'export/roblox_export.py', d+'/roblox', 'Spider', want=['EXPORTED', 'TRIS'], out=[d+'/roblox/Spider.fbx']+[f'{d}/roblox/Spider_{m}.png' for m in ('color', 'roughness', 'metalness')])
+    box = "import bpy; g = bpy.data.objects; A = next(o for o in g if o.type == 'ARMATURE'); c = lambda m: (bpy.context.view_layer.update(), sum((m.matrix_world@v.co for v in m.data.vertices), A.location*0)/len(m.data.vertices))[1]; "      # skeleton moved, mesh already called Spider: same place, same name afterwards
+    sh(BL, '-b', d+'/c.blend', '--python-exit-code', '1', '--python-expr', box+"m = next(o for o in g if o.type == 'MESH'); m.name = 'Spider'; A.location = (3, 1, 0); A.rotation_mode = 'XYZ'; A.rotation_euler[2] += .6; bpy.app.driver_namespace['c'] = c(m)", '--python', f'{K}/export/roblox_export.py', '--python-expr', box+"e = (c(g['Spider'])-bpy.app.driver_namespace['c']).length; assert e < .02, f'mesh moved by {e}'; print('SAME PLACE')", '--', d+'/moved', 'Spider', want=['SAME PLACE']); return f"{t.count('FOOT')} feet, recoloured, Roblox files written in a folder with an accent"
 def bad_rig():   # the gate must REFUSE the old soft-skinned ant
     d = f'{W}/bad'; t = blend(None, 'qa/qa_gate.py', f'{M}/fourmi_rousse/rig/fourmi_rousse_rigged.glb', f'{K}/../profiles/fourmi_rousse_spec.json', d, code=1, want=['edge stretch']); return 'old stretched ant refused, as it should be'
 C = f'{M}/compare'; H_ = C+'/humanoid'; CLIPS = [f'{n}={C}/knight_anim/{n.lower()}'+(':loop' if n in ('Walk', 'Run') else '') for n in ('Walk', 'Run', 'Sword', 'Crouch', 'Cheer')]
@@ -80,9 +82,10 @@ def white():          # a relative path once gave a WHITE model and "done"; miss
     os.remove(d+'/work/red.bmp'); go('bad.glb', code=1, want=['the model would be white']); assert not os.path.exists(d+'/bad.glb'); return 'colours kept with a relative path, missing textures refused'
 def notebook():       # the job notebook keeps the order, asks for proofs, and another session finds the job
     d = W+'/notebook/dragon'; shutil.rmtree(W+'/notebook', ignore_errors=True); j = lambda *a, **k: sh(sys.executable, K+'/job.py', *a, **k); j('new', d, 'a dragon\n## Steps\n- [x] 1. trap', want=['0 of 18', 'NEXT 1.']); j('done', d, '3', 'the list of the parts', code=1, want=['step 1 comes first']); j('done', d, '1', 'ok', code=1, want=['a proof is needed']); j('done', d, '1', 'see lost.png', code=1, want=['file not found'])
-    j('note', d, 'seed 1 is good'); open(d+'/my final dragon.glb', 'w').close(); j('done', d, '1', 'see my final dragon.glb', want=['NEXT 2.']); j('skip', d, '2', 'text only, no picture', want=['seed 1 is good', 'NEXT 3.']); j('list', W+'/notebook', want=['dragon', 'next: 3']); j('new', d, 'again', code=1, want=['exists already']); x = W+'/notebook/x'; j('new', x, 'x'); open(x+'/JOB.md', 'w').write('- [ ] 1. a step\n'); j('note', x, 'a note', code=1, want=['changed by hand']); shutil.rmtree(x)
+    j('note', d, 'seed', '1', 'is', 'good'); j('done', d, '1.', 'the brief is written', code=1, want=['the step is a number']); j('next', W+'/notebook', code=1, want=['no JOB.md']); open(d+'/my final dragon.glb', 'w').close(); j('done', d, '1', 'see `my final dragon.glb`, as SKILL.md says', want=['NEXT 2.']); j('skip', d, '2', 'text only, no picture', want=['seed 1 is good', 'NEXT 3.']); j('list', W+'/notebook', want=['dragon', 'next: 3']); j('new', d, 'again', code=1, want=['exists already']); x = W+'/notebook/x'; j('new', x, 'x'); open(x+'/JOB.md', 'w').write('- [ ] 1. a step\n'); j('note', x, 'a note', code=1, want=['changed by hand']); shutil.rmtree(x)
     j('done', d, '3', 'head, body, claw x20'); j('done', d, '4', 'the plan looks good to me', code=1, want=['another AI must be asked here'])
-    for i in range(4, 19): j('done', d, str(i), 'agy said: proof number '+str(i))
+    for i in range(4, 16): j('done', d, str(i), 'agy said: proof number '+str(i))
+    j('skip', d, '16', 'no time for that', code=1, want=['never skipped']); [j('done', d, i, 'asked Claude: **my final dragon.glb** is good') for i in ('16', '17', '18')]
     j('next', d, want=['FINISHED']); j('list', W+'/notebook', want=['no unfinished job']); return 'order kept, proof and advice of another AI required, job found again'
 def bad_walk():      # what must be REFUSED
     d = W+'/bad_walk'; w, q, g, x = 'anim/walk_any.py', 'qa/check_creature_walk.py', U+'/giraffe_max/rigged.glb', d+'/x.glb'; walks(d, 'giraffe', 4)
@@ -110,13 +113,14 @@ def roblox(): d = W+'/rbx'; blend(None, 'export/roblox_character.py', H_+'/knigh
 def floor(): t = sh(PY, f'{K}/generate/checks.py', C+'/fighter_parts/body_shape.glb', C+'/knight_parts/tunic_shape.glb', C+'/knight_parts/forearm_shape.glb', C+'/feathers/hunyuan/wing_shape.glb'); assert [x.startswith('FLOOR DISC') for x in t.splitlines()[:4]] == [True, False, False, True], t; return 'floor disc and flat board found, good parts accepted'
 def watchdog():       # a stuck generation must be killed, child included
     s = open(f'{K}/generate/generate.py', encoding='utf8').read().split('a = argparse')[0]; g = {'__file__': f'{K}/generate/generate.py', '__name__': 'x'}; exec(s, g); g['used_mib'] = lambda: 0; g['LIMIT_S'] = {'shape': 3}; g['HY'] = W; f = W+'/alive.txt'; t = time.time()
-    try: g['run']('shape', [PY, '-c', f"import time\nwhile 1: open(r'{f}','w').write(str(time.time())); time.sleep(.2)"], W+'/never.glb'); raise RuntimeError('not stopped')
+    try: g['run']('shape', [PY, '-c', f"import time\nopen(r'{W}/never.glb','w').write('half')\nwhile 1: open(r'{f}','w').write(str(time.time())); time.sleep(.2)"], W+'/never.glb'); raise RuntimeError('not stopped')
     except SystemExit as e: assert 'stopped after' in str(e), e
+    assert not os.path.exists(W+'/never.glb'), 'the half-written file is still there'
     time.sleep(1); a = open(f).read(); time.sleep(1); assert open(f).read() == a, 'the child process is still running'; return f'stuck job killed after {time.time()-t-2:.0f} s'
 JOBS = {'made_up': made_up, 'white': white, 'notebook': notebook, 'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'unirig_joints': unirig_joints, 'creature_walk': creature_walk, 'bad_walk': bad_walk, 'feathers': feathers, 'sheet': sheet, 'pictures': pictures, 'phone': phone, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
 pick = sys.argv[2:] or list(JOBS); bad = 0
 def run(n):
-    t = time.time(); need = {'made_up': BL, 'white': BL, 'notebook': K, 'limits': K, 'watchdog': PY, 'spider': SP, 'bad_rig': M+'/fourmi_rousse', 'viewer': M+'/fourmi_rousse', **{k: f'{M}/{v[0]}' for k, v in INS.items()}}.get(n, C)
+    t = time.time(); need = {'made_up': BL, 'white': BL, 'notebook': K, 'limits': shutil.which('node') or 'node', 'watchdog': PY, 'spider': SP, 'bad_rig': M+'/fourmi_rousse', 'viewer': M+'/fourmi_rousse', **{k: f'{M}/{v[0]}' for k, v in INS.items()}}.get(n, C)
     if not os.path.exists(need): return n, 'SKIP', f'{need} is not on this PC (the models of the author are not published)' if need.startswith((M, SP)) else f'{need} is missing: scripts/doctor.py', 0
     try: return n, 'PASS', JOBS[n](), time.time()-t
     except Exception as e: return n, 'FAIL', f'{type(e).__name__}: {e}', time.time()-t

@@ -28,7 +28,11 @@ Both under these terms:
 | Tool | Licence |
 |---|---|
 | Hunyuan3D 2.1 and P3-SAM (Tencent) | Tencent Hunyuan community licence: **no rights in the European Union, the United Kingdom and South Korea** |
+| Sonata (Meta), the base of P3-SAM | code Apache-2.0, **weights CC-BY-NC 4.0: no commercial use**. Whether a model that P3-SAM only cut into pieces is concerned is a question for a lawyer |
 | Kimodo, SOMA models (NVIDIA), text encoder (Meta) | NVIDIA Open Model License, Meta Llama 3 |
 | UniRig (VAST-AI) | MIT |
+| Real-ESRGAN | BSD-3-Clause |
+| DINOv2 (Meta), U-2-Net | Apache-2.0 |
+| rembg, Three.js, esbuild | MIT (the notice of Three.js stays inside the pages that contain it) |
 | Blender | GPL |
 What you generate with these tools follows THEIR terms: read them before selling a model.

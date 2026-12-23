@@ -1,43 +1,50 @@
 # Installation, for an AI that installs it for someone
 
-Do the steps in order; after each one run `python scripts/doctor.py` and go on only when its line says OK. **Ask the user before each download**, with its size. Never type a password or accept a licence for them.
+Do the steps in order. From step 3 on, run `python scripts/doctor.py` after each one and go on only when the line of that step says OK. **Ask the user before each download**, with its size. Never type a password or accept a licence for them.
 Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. Nothing is known about Linux, macOS, AMD cards or less memory. **Hunyuan3D reserves about 51 GB of memory** (card not included) while it makes a shape: with less than 64 GB, a large page file is needed, and big programs must be closed.
 
 | Step | What | Size | Needed for |
 |---|---|---|---|
-| 1 | This skill | small | everything |
-| 2 | Blender 5.2, Git, Python 3.10 or newer, uv, Visual Studio 2022 with "Desktop development with C++" | about 10 GB | everything |
-| 3 | Hunyuan3D 2.1 | about 25 GB | generating |
+| 1 | Git, Python 3.10 or newer, uv, Visual Studio 2022 with "Desktop development with C++", Blender 5.2 | about 10 GB | everything |
+| 2 | This skill | small | everything |
+| 3 | Hunyuan3D 2.1 with its models | about 25 GB | generating |
 | 4 | UniRig | 10 GB, 13 on the disk | animals, arms of humanoids |
 | 5 | Kimodo | about 25 GB | movements of humanoids |
-| 6 | P3-SAM | about 5 GB | insects in rigid pieces |
+| 6 | P3-SAM | about 7 GB | insects in rigid pieces |
 | 7 | `agy` (Gemini) | small, Google account | pictures, critic |
-| 8 | Node, Chrome | small | testing the page for the phone |
-Only props and animals already modelled? Steps 1, 2 and 4 are enough.
+| 8 | Node 22 or newer, Chrome | small | testing the pages |
+Only the skeleton and the walk of animals already modelled? Steps 1, 2 and 4 are enough; `doctor.py` will still call Hunyuan3D MISSING, that is normal.
 
-## 1. The skill
-`git clone https://github.com/sinbad1324/3d-asset-forge ~/.claude/skills/3d-asset-forge` (Claude Code finds it there; for another AI, any folder: it starts with `AGENTS.md`).
+## 1. Programs
+On an empty Windows, `git` does not exist and `python` opens the Microsoft Store: install them first, by the user or with their yes. From their own sites, or in PowerShell (names checked, installation not tried by the author):
+- `winget install -e --id Git.Git`, `winget install -e --id Python.Python.3.12`, `winget install -e --id astral-sh.uv`
+- `winget install -e --id Microsoft.VisualStudio.2022.BuildTools`, then in the Visual Studio Installer tick **"Desktop development with C++"** (not ticked by default)
+- Blender 5.2: blender.org. Elsewhere than `C:\Program Files\Blender Foundation\Blender 5.2`: set the variable `BLENDER` to `blender.exe`.
+Open a new terminal afterwards. **The `.sh` files run in Git Bash.** In PowerShell the word `bash` can start Linux (WSL) and fail: write `& "C:\Program Files\Git\bin\bash.exe" <file.sh>` there.
 
-## 2. Programs
-From their own sites, by the user or with their yes. Blender elsewhere than `C:\Program Files\Blender Foundation\Blender 5.2`: set the variable `BLENDER` to `blender.exe`.
-Check without any model: `python scripts/smoke_test.py <empty folder> made_up white notebook limits`.
+## 2. The skill
+`git clone https://github.com/sinbad1324/3d-asset-forge "$HOME/.claude/skills/3d-asset-forge"` (PowerShell does not understand `~` here) (Claude Code finds it there; for another AI, any folder: it starts with `AGENTS.md`).
+First check, with nothing but Blender: `python scripts/smoke_test.py <empty folder> made_up white notebook`.
 
 ## 3. Hunyuan3D 2.1
 **Licence of Tencent: no rights in the European Union, the United Kingdom and South Korea.** Tell the user before installing.
-`bash scripts/hunyuan3d/install.sh` (Git Bash). It fixes the version and the packages, builds two small programs with Visual Studio and changes four files so that it runs without the CUDA toolkit (`windows.py` says which). The first generation downloads the models. Another folder: `HUNYUAN_DIR`.
-Then: `python scripts/generate/generate.py <picture> <out_dir> test`, 11 to 18 minutes.
+`bash scripts/hunyuan3d/install.sh`. It fixes the version and the packages, builds two small programs with Visual Studio, changes four files so that it runs without the CUDA toolkit (`windows.py` says which), and downloads the models. Interrupted: run it again. Another folder: `HUNYUAN_DIR`.
+Then: `python scripts/generate/generate.py <picture> <out_dir> test`, 11 to 18 minutes, and LOOK at the result.
 
 ## 4. UniRig
 `bash scripts/unirig/install.sh`, then `references/unirig.md`. Another folder: `UNIRIG_DIR`.
 
 ## 5. Kimodo
-`https://github.com/TheLocalLab/kimodo.cpp-windows` in `~/Documents/kimodo`, version tried: commit `1c2a8614e6254285273a9226de6898dc0849cd5b`. Follow ITS readme (weights with `scripts/download_gguf_weights.py`, add `--text-quantization bf16`; Vulkan SDK 1.4.370.0; CMake build). Licences of NVIDIA and Llama 3. Use: `references/humanoid-kimodo.md`.
+No automatic installation. `https://github.com/TheLocalLab/kimodo.cpp-windows` in `~/Documents/kimodo`, version tried: commit `1c2a8614e6254285273a9226de6898dc0849cd5b`. Follow ITS readme (weights with `scripts/download_gguf_weights.py`, add `--text-quantization bf16`; Vulkan SDK 1.4.370.0; CMake build). Licences of NVIDIA and Llama 3. Use: `references/humanoid-kimodo.md`.
 
 ## 6. P3-SAM
-`https://github.com/Tencent-Hunyuan/Hunyuan3D-Part` in `~/Documents/hunyuan3d_part/repo`, commit `e96be065375438962375b55326416291342958a7`, own Python 3.10 environment, same licence as Hunyuan3D. No automatic installation yet. Two changes for Windows: put `scripts/rig/shims` on `PYTHONPATH` (replaces `torch_scatter`), and in `P3-SAM/model.py` give `sonata.load` a folder that exists and `custom_config=dict(enable_flash=False, enc_patch_size=[1024 for _ in range(5)])`. The models already cut (`profiles/`) do not need it.
+Same licence limits as Hunyuan3D, **and it is built on the weights of Sonata (Meta), CC-BY-NC 4.0: not for commercial use**. Tell the user, above all if they sell a game. `bash scripts/p3sam/install.sh`; another folder: `P3SAM_DIR`. Use: `bash scripts/p3sam/segment.sh <name>_shape.glb <species_dir>/p3sam`, then `references/rigging.md`. The joints of a new insect are measured and written by hand in a copy of `profiles/*_rig.json`.
 
 ## 7. Gemini
-Install Google Antigravity's `agy` and let the user sign in. Commands and models: `SKILL.md`, "Calling agy". The agents `agy-rescue` and `agy-lead` named there are only wrappers that run this command. No Gemini: the user makes the pictures from your prompts, and a sub-agent with a fresh context is the critic; say in the report that no second model looked.
+Install Google Antigravity's `agy` and let the user sign in. Commands and models: `SKILL.md`, "Calling agy". No Gemini: the user makes the pictures from your prompts, and an AI of another family, or at least a sub-agent with a fresh context, is the critic; say in the report who looked.
 
-## 8. End
-`python scripts/smoke_test.py <empty folder>`: no FAIL. SKIP is normal on another PC: those tests use the author's models, which are not published.
+## 8. Node and Chrome
+`winget install -e --id OpenJS.NodeJS.LTS`, Chrome from google.com/chrome. The first page for the PC downloads Three.js and esbuild (about 60 MB).
+
+## 9. End
+`python scripts/smoke_test.py <empty folder>`: no FAIL. On another PC 5 tests run and 20 print SKIP: they use the author's models, which are not published. So after changing a script there, try it on a model of your own as well.
