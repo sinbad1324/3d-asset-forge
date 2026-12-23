@@ -19,7 +19,7 @@ Une autre IA peut installer le skill, le comprendre et reprendre un travail en c
 ### Limites connues
 - Marches des animaux : les pattes vont bien tout droit (0,0 % de dérive sur le côté), mais le corps, la tête et la queue bougent trop peu. Gemini Neon leur donne 2 à 4 sur 10. À améliorer dans une prochaine version.
 - Installation testée dans deux dossiers neufs, dont un avec un accent et un espace dans son nom, mais sur le même PC, avec les paquets et les modèles déjà présents. Kimodo : à la main, en suivant `INSTALL.md`.
-- Relu par Codex, qui ne connaissait pas le projet (contradictions entre documents, défauts du carnet : corrigés) et par Gemini Carbon, qui a refusé la première version : ses points vérifiés sont corrigés.
+- Relu par Codex, qui ne connaissait pas le projet (contradictions entre documents, défauts du carnet : corrigés) et deux fois par Gemini Carbon, qui a refusé les deux versions lues : ses points vérifiés sont corrigés, mais il n'a pas relu les dernières corrections (quota). Codex les a relues : scripts d'installation acceptés, une phrase de `INSTALL.md` corrigée, un défaut annoncé dans `job.py` essayé et écarté.
 
 ## v1.4.0 (2026-12-23)
 UniRig installé, testé sur 12 modèles et intégré là où il apporte vraiment quelque chose. La méthode de reconstruction de l'utilisateur devient la référence du skill.
