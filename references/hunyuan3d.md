@@ -52,4 +52,6 @@ On a whole body the generator sometimes adds a disc under the feet: it fills the
 4. Parts drawn in three-quarter view come out turned or tilted: straighten them (PCA) before placing. Models come out facing -Y in Blender, about 2 units high whatever the object: rescale each part on the whole-object reference.
 5. Total faces = 40k per part: always decimate for a game. `scripts/export/lighten.py` (Blender Decimate) takes the knight from 379k to 60k triangles; it sews the UV seams first, otherwise cracks appear.
 
+Memory of the PC: about 51 GB reserved during the whole shape at max settings (measured 2026-12-23, 22 GB really used). With Roblox Studio and a browser open, a 64 GB PC falls to 6.5 GB of reserve: Claude Code then stops background commands when the session is idle. `scripts/doctor.py` shows what is free; close the big programs first, or stay with the job until it ends.
+
 Licence: no rights in the EU, UK or South Korea; commercial use under 1M monthly users. Remind the user before publishing or selling.

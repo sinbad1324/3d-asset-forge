@@ -7,7 +7,7 @@ Existing outputs are kept, so a re-run resumes. To retry a part with another see
 import argparse, os, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HY = os.path.expanduser('~/Documents/hunyuan3d')
+HY = os.path.abspath(os.environ.get('HUNYUAN_DIR', os.path.expanduser('~/Documents/hunyuan3d')))
 PY = os.path.join(HY, '.venv', 'Scripts', 'python.exe')
 MAX_USED_MIB = 4000      # more than this in use = another model is probably loaded
 LIMIT_S = {'shape': 1500, 'texture': 1500}  # normal: 470-650 s and 200-440 s; beyond = VRAM spilling into RAM

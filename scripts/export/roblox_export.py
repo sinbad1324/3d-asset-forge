@@ -7,7 +7,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 out, name = a[0], a[1]
 max_tris = int(a[2]) if len(a) > 2 else 19000          # Roblox MeshPart limit is 20,000 triangles
 os.makedirs(out, exist_ok=True)
-PY_DEFAULT = os.path.expanduser('~/Documents/hunyuan3d/.venv/Scripts/python.exe')   # has pymeshlab
+PY_DEFAULT = os.environ.get('HUNYUAN_DIR', os.path.expanduser('~/Documents/hunyuan3d'))+'/.venv/Scripts/python.exe'   # has pymeshlab
 VENV_PY = os.environ.get('PYVENV', PY_DEFAULT)
 
 src = [o for o in bpy.data.objects if o.type == 'MESH'][0]
@@ -20,7 +20,9 @@ for m in src.modifiers:
 for o in bpy.context.scene.objects:
     o.select_set(o == src)
 bpy.context.view_layer.objects.active = src
-full_obj = os.path.join(out, '_full.obj'); low_obj = os.path.join(out, '_low.obj')
+import shutil, tempfile
+plain = next(d for d in (tempfile.gettempdir(), os.environ.get('PUBLIC', 'C:/Users/Public'), os.environ.get('PROGRAMDATA', 'C:/ProgramData')) if d.isascii())      # pymeshlab and OpenCV refuse every path with an accent, even a relative one
+tmp = tempfile.mkdtemp(prefix='roblox_', dir=plain); full_obj = os.path.join(tmp, '_full.obj'); low_obj = os.path.join(tmp, '_low.obj')
 bpy.ops.wm.obj_export(filepath=full_obj, export_selected_objects=True, export_uv=True, export_normals=False,
                       export_materials=False, apply_modifiers=False, forward_axis='Y', up_axis='Z')
 for m in src.modifiers:
@@ -65,10 +67,7 @@ tris = len(low.data.loop_triangles)
 assert tris <= 20000, tris
 assert all(len(v.groups) for v in low.data.vertices), 'unweighted vertex'
 print('TRIS', tris)
-os.remove(full_obj); os.remove(low_obj)
-for f in os.listdir(out):
-    if f.startswith('_low') or f.startswith('_full'):
-        os.remove(os.path.join(out, f))
+shutil.rmtree(tmp)
 
 # 4. SurfaceAppearance maps
 def save(arr, fname, colorspace):

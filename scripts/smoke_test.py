@@ -2,7 +2,7 @@
 python scripts/smoke_test.py <work_dir> [name ...]      about 1 min, no GPU. Inputs: ~/Documents/3d_models and ~/Documents/spider_3d."""
 import concurrent.futures as cf, json, os, re, shutil, socket, struct, subprocess, sys, time
 H = os.path.expanduser('~').replace('\\', '/'); K = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); W = os.path.abspath(sys.argv[1]).replace('\\', '/'); os.makedirs(W, exist_ok=True)
-BL = os.environ.get('BLENDER', 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); PY = f'{H}/Documents/hunyuan3d/.venv/Scripts/python.exe'; BASH = 'C:/Program Files/Git/bin/bash.exe'
+BL = os.environ.get('BLENDER', 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); HY = os.environ.get('HUNYUAN_DIR', H+'/Documents/hunyuan3d'); PY = HY+'/.venv/Scripts/python.exe'; BASH = 'C:/Program Files/Git/bin/bash.exe'
 M, SP = f'{H}/Documents/3d_models', f'{H}/Documents/spider_3d'
 INS = {'ant': ('fourmi_rousse', 'ant_profile_p3', 'fourmi_rousse_local', 'fourmi_rousse_spec', 34), 'mantis': ('mante_religieuse', 'mante_profile_rigid_p3', None, 'mante_religieuse_spec', 35), 'dragonfly': ('libellule_empereur', 'libel_profile_p3', None, 'libellule_empereur_spec', 35)}
 def sh(*c, want=(), out=(), env=None, cwd=None, code=0):
@@ -23,12 +23,12 @@ def viewer():
     if not os.path.isdir(b+'/node_modules'): shutil.copytree(f'{M}/fourmi_rousse/_viewer_build', b, dirs_exist_ok=True)
     sh(sys.executable, f'{K}/viewer/build_viewer.py', f'{M}/fourmi_rousse/rig/fourmi_p3.glb', f'{K}/../profiles/fourmi_rousse_spec.json', d+'/ant.html', out=[d+'/ant.html']); return f"{os.path.getsize(d+'/ant.html')//1000} kB"
 def limits(): sh('node', f'{K}/viewer/test_limits.mjs', want=['ALL LIMIT TESTS PASSED']); return '0 degree overshoot'
-def spider():
-    d = f'{W}/spider'; os.makedirs(d, exist_ok=True); g = d+'/s.glb'; b = d+'/s.blend'; blend(None, 'rig/rig_spider.py', f'{SP}/spider_final.glb', g, out=[g, b])
+def spider():         # in a folder with an accent and a space, like C:/Users/José: pymeshlab refuses such paths
+    d = f'{W}/spider été'; os.makedirs(d, exist_ok=True); g = d+'/s.glb'; b = d+'/s.blend'; blend(None, 'rig/rig_spider.py', f'{SP}/spider_final.glb', g, out=[g, b])
     t = blend(b, 'qa/check_feet.py', want=['FOOT']); blend(b, 'qa/dump_rig.py', d+'/d.npz', out=[d+'/d.npz']); sh(PY, f'{K}/qa/plot_rig.py', d+'/d.npz', d+'/plot.png', out=[d+'/plot.png'])
     blend(b, 'anim/render_anim.py', d+'/walk', 'walk', '1', '9', out=[d+'/walk_009.png']); blend(b, 'color/retouch_dump.py', d+'/tex', want=['IMG base', 'IMG mr']); sh(PY, f'{K}/color/retouch_recolor.py', d+'/tex', out=[d+'/tex/base_new.png'])
     c = d+'/c.glb'; blend(b, 'color/retouch_apply.py', d+'/tex', c, want=['EXPORTED'], out=[c]); sh(sys.executable, f'{K}/viewer/embed_glb.py', c, d+'/game.html', out=[d+'/game.html'])
-    blend(d+'/c.blend', 'export/roblox_export.py', d+'/roblox', 'Spider', want=['EXPORTED', 'TRIS'], out=[d+'/roblox/Spider.fbx', d+'/roblox/Spider_color.png']); return f"{t.count('FOOT')} feet, recoloured, Roblox files written"
+    blend(d+'/c.blend', 'export/roblox_export.py', d+'/roblox', 'Spider', want=['EXPORTED', 'TRIS'], out=[d+'/roblox/Spider.fbx', d+'/roblox/Spider_color.png']); return f"{t.count('FOOT')} feet, recoloured, Roblox files written in a folder with an accent"
 def bad_rig():   # the gate must REFUSE the old soft-skinned ant
     d = f'{W}/bad'; t = blend(None, 'qa/qa_gate.py', f'{M}/fourmi_rousse/rig/fourmi_rousse_rigged.glb', f'{K}/../profiles/fourmi_rousse_spec.json', d, code=1, want=['edge stretch']); return 'old stretched ant refused, as it should be'
 C = f'{M}/compare'; H_ = C+'/humanoid'; CLIPS = [f'{n}={C}/knight_anim/{n.lower()}'+(':loop' if n in ('Walk', 'Run') else '') for n in ('Walk', 'Run', 'Sword', 'Crouch', 'Cheer')]
@@ -69,13 +69,28 @@ def creature_walk():
     walks(d, 'spider', 8, 'stride=1.1', 'lift=.3'); walks(d, 'leopard', 4, rig='leopard_light', want=['NOT LEGS'], sees='not a foot')
     for k, n, *o in (('cow', 4), ('spider', 8, 'lift=.2')): blend(None, 'qa/fake_creature.py', f'{d}/{k}0.glb', k, want=['FAKE']); walks(d, 'fake_'+k, n, *o, rig=f'{d}/{k}0.glb')        # straight legs; two legs of one side on the same bone
     return 'giraffe, spider, leopard (tail on the ground), straight-legged cow and odd spider walk without sliding'
+def made_up():        # needs Blender only, no model of the author: the first test on a new PC
+    d = W+'/made_up'; os.makedirs(d, exist_ok=True)
+    for k, n, *o in (('cow', 4), ('spider', 8, 'lift=.2')): blend(None, 'qa/fake_creature.py', f'{d}/{k}0.glb', k, want=['FAKE']); walks(d, k, n, *o, rig=f'{d}/{k}0.glb')
+    return 'a made-up cow and spider walk'
+def white():          # a relative path once gave a WHITE model and "done"; missing textures must be refused
+    d = W+'/white'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d+'/work'); f = lambda n, t: open(f'{d}/work/{n}', 'wb').write(t)
+    f('m.obj', b'mtllib m.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nusemtl m\nf 1/1 2/2 3/3\n'); f('m.mtl', b'newmtl m\nmap_Kd red.bmp\n'); f('red.bmp', b'BM'+struct.pack('<IIIIiiHHIIiiII', 58, 0, 54, 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)+b'\0\0\xff\0')
+    go = lambda dst, **k: sh(BL, '-b', '--factory-startup', '--python-exit-code', '1', '--python', K+'/generate/obj2glb.py', '--', 'work/m.obj', dst, cwd=d, **k); go('ok.glb', out=[d+'/ok.glb']); b = open(d+'/ok.glb', 'rb').read(); assert b'baseColorTexture' in b and b'image/png' in b, 'the colours are lost'
+    os.remove(d+'/work/red.bmp'); go('bad.glb', code=1, want=['the model would be white']); assert not os.path.exists(d+'/bad.glb'); return 'colours kept with a relative path, missing textures refused'
+def notebook():       # the job notebook keeps the order, asks for proofs, and another session finds the job
+    d = W+'/notebook/dragon'; shutil.rmtree(W+'/notebook', ignore_errors=True); j = lambda *a, **k: sh(sys.executable, K+'/job.py', *a, **k); j('new', d, 'a dragon\n## Steps\n- [x] 1. trap', want=['0 of 18', 'NEXT 1.']); j('done', d, '3', 'the list of the parts', code=1, want=['step 1 comes first']); j('done', d, '1', 'ok', code=1, want=['a proof is needed']); j('done', d, '1', 'see lost.png', code=1, want=['file not found'])
+    j('note', d, 'seed 1 is good'); open(d+'/my final dragon.glb', 'w').close(); j('done', d, '1', 'see my final dragon.glb', want=['NEXT 2.']); j('skip', d, '2', 'text only, no picture', want=['seed 1 is good', 'NEXT 3.']); j('list', W+'/notebook', want=['dragon', 'next: 3']); j('new', d, 'again', code=1, want=['exists already']); x = W+'/notebook/x'; j('new', x, 'x'); open(x+'/JOB.md', 'w').write('- [ ] 1. a step\n'); j('note', x, 'a note', code=1, want=['changed by hand']); shutil.rmtree(x)
+    j('done', d, '3', 'head, body, claw x20'); j('done', d, '4', 'the plan looks good to me', code=1, want=['another AI must be asked here'])
+    for i in range(4, 19): j('done', d, str(i), 'agy said: proof number '+str(i))
+    j('next', d, want=['FINISHED']); j('list', W+'/notebook', want=['no unfinished job']); return 'order kept, proof and advice of another AI required, job found again'
 def bad_walk():      # what must be REFUSED
     d = W+'/bad_walk'; w, q, g, x = 'anim/walk_any.py', 'qa/check_creature_walk.py', U+'/giraffe_max/rigged.glb', d+'/x.glb'; walks(d, 'giraffe', 4)
     for src, a, why in ((g, 'legs=6', '4 legs found instead of 6'), (g, 'front=x', 'look along the other axis'), (U+'/leopard_light/rigged.glb', 'front=x', 'are not left and right'), (U+'/dragon_light/rigged.glb', 'legs=4', 'two chains of bones in the same leg')): blend(None, w, src, x, a, *(['legs=4'] if a[0] == 'f' else []), code=1, want=[why])
     for k, why in (('float', 'FAIL feet that never land'), ('skate', 'FAIL slip'), ('splay', 'knees sideways')): blend(None, 'qa/spoil_walk.py', d+'/giraffe.glb', f'{d}/{k}.glb', k, 'bone_24' if k != 'splay' else 'bone_28', want=['SPOILT']); blend(None, q, f'{d}/{k}.glb', code=1, want=['CREATURE WALK FAIL', why])
     blend(None, w, g, x, code=1, want=['legs=<real number of legs> is missing']); blend(None, q, d+'/giraffe.glb', 'front=y', code=1, want=['CREATURE WALK FAIL']); return 'doubled legs, wrong or missing leg count, wrong front, walking backwards, a leg stuck in the air, a leg opening sideways and feet drifting sideways refused'
 def feathers():       # pictures of three feathers -> 169 copies on the toucan, wings folded while it walks, flight
-    d = W+'/feathers'; os.makedirs(d, exist_ok=True); f = C+'/feathers'; sh(PY, f'{K}/assemble/feather_atlas.py', d, *(f'{f}/{x}.jpg' for x in ('wing', 'small', 'tail')), cwd=H+'/Documents/hunyuan3d', out=[d+'/feathers.png', d+'/feathers.json']); blend(None, 'assemble/refeather_toucan.py', U+'/bird_max/rigged.glb', d+'/rig.glb', d, want=["'wing': 94, 'small': 68, 'tail': 7"])
+    d = W+'/feathers'; os.makedirs(d, exist_ok=True); f = C+'/feathers'; sh(PY, f'{K}/assemble/feather_atlas.py', d, *(f'{f}/{x}.jpg' for x in ('wing', 'small', 'tail')), cwd=HY, out=[d+'/feathers.png', d+'/feathers.json']); blend(None, 'assemble/refeather_toucan.py', U+'/bird_max/rigged.glb', d+'/rig.glb', d, want=["'wing': 94, 'small': 68, 'tail': 7"])
     walks(d, 'walk', 2, rig=d+'/rig.glb'); blend(None, 'anim/fly_toucan.py', d+'/walk.glb', d+'/anim.glb', want=['CLIPS']); blend(None, 'qa/check_creature_walk.py', d+'/anim.glb', 'clip=Walk', want=['CREATURE WALK PASS']); return '169 feathers from 3 pictures, walks with folded wings, flight clip written'
 def sheet():          # five sides next to the reference
     d = W+'/sheet'; os.makedirs(d, exist_ok=True); g = C+'/knight_parts/pauldron'; blend(None, 'qa/views.py', g+'.glb', d+'/s.png', g+'_shape_nobg.png', want=['VIEWS 5 sides'], out=[d+'/s.png']); w, h = struct.unpack('>II', open(d+'/s.png', 'rb').read(24)[16:]); assert (w, h) == (2400, 1440), (w, h); blend(None, 'qa/views.py', d+'/none.glb', d+'/x.png', code=1); blend(None, 'qa/views.py', U+'/bird_max/rigged.glb', d+'/b.png', want=['size [1.636, 1.28, 0.336]']); return 'sheet of 2400 x 1440 written, rigged model measured without the hidden sphere, missing model refused'
@@ -98,10 +113,11 @@ def watchdog():       # a stuck generation must be killed, child included
     try: g['run']('shape', [PY, '-c', f"import time\nwhile 1: open(r'{f}','w').write(str(time.time())); time.sleep(.2)"], W+'/never.glb'); raise RuntimeError('not stopped')
     except SystemExit as e: assert 'stopped after' in str(e), e
     time.sleep(1); a = open(f).read(); time.sleep(1); assert open(f).read() == a, 'the child process is still running'; return f'stuck job killed after {time.time()-t-2:.0f} s'
-JOBS = {'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'unirig_joints': unirig_joints, 'creature_walk': creature_walk, 'bad_walk': bad_walk, 'feathers': feathers, 'sheet': sheet, 'pictures': pictures, 'phone': phone, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
+JOBS = {'made_up': made_up, 'white': white, 'notebook': notebook, 'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'unirig_joints': unirig_joints, 'creature_walk': creature_walk, 'bad_walk': bad_walk, 'feathers': feathers, 'sheet': sheet, 'pictures': pictures, 'phone': phone, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
 pick = sys.argv[2:] or list(JOBS); bad = 0
 def run(n):
-    t = time.time()
+    t = time.time(); need = {'made_up': BL, 'white': BL, 'notebook': K, 'limits': K, 'watchdog': PY, 'spider': SP, 'bad_rig': M+'/fourmi_rousse', 'viewer': M+'/fourmi_rousse', **{k: f'{M}/{v[0]}' for k, v in INS.items()}}.get(n, C)
+    if not os.path.exists(need): return n, 'SKIP', f'{need} is not on this PC (the models of the author are not published)' if need.startswith((M, SP)) else f'{need} is missing: scripts/doctor.py', 0
     try: return n, 'PASS', JOBS[n](), time.time()-t
     except Exception as e: return n, 'FAIL', f'{type(e).__name__}: {e}', time.time()-t
 with cf.ThreadPoolExecutor(max(4, min(9, (os.cpu_count() or 8)//3))) as ex:      # each Blender takes 1 to 2.5 GB of memory

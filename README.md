@@ -1,5 +1,7 @@
 # 3d-asset-forge
 
+*Text, photo or sketch to a rigged, animated 3D model for games, on your own Windows PC. For AI agents: start with [`AGENTS.md`](AGENTS.md). To take over the project: [`PROJECT.md`](PROJECT.md). To install: [`INSTALL.md`](INSTALL.md).*
+
 Skill Claude Code qui transforme une demande (texte, photo, croquis, maillage) en modèle 3D prêt pour le jeu, en local.
 
 - **Claude** : chef. Plan de découpe, assemblage, rig, couleurs, vérification.
@@ -12,8 +14,11 @@ Skill Claude Code qui transforme une demande (texte, photo, croquis, maillage) e
 ```bash
 git clone https://github.com/sinbad1324/3d-asset-forge ~/.claude/skills/3d-asset-forge
 ```
-Prérequis : Windows, GPU NVIDIA 16 Go, Blender 5.2, Hunyuan3D 2.1 dans `~/Documents/hunyuan3d`, Kimodo dans `~/Documents/kimodo`, CLI `agy` connectée. UniRig (facultatif, environ 10 Go à télécharger) : `bash scripts/unirig/install.sh`.
-`run_paint.py`, `obj2glb.py` et `render_glb.py` (dans `scripts/generate/`) doivent aussi être copiés dans le dossier Hunyuan3D.
+Ensuite, demande à ton IA : « lis INSTALL.md et installe ce qui manque ». `python scripts/doctor.py` dit à tout moment ce qui est prêt et ce qui manque.
+Prérequis : Windows, carte NVIDIA de 16 Go, Blender 5.2. Le reste a son installation : Hunyuan3D (`scripts/hunyuan3d/install.sh`), UniRig (`scripts/unirig/install.sh`), Kimodo et Gemini (`INSTALL.md`).
+
+## Reprendre un travail
+`python scripts/job.py list` montre les modèles en cours. Chaque modèle a son carnet `JOB.md` : 18 étapes dans l'ordre, chacune cochée avec sa preuve. Une autre IA peut reprendre là où la précédente s'est arrêtée.
 
 ## Où lire
 `SKILL.md` (déroulé), `references/reconstruction.md` (la méthode complète, des images au modèle fini, en 16 étapes), `references/hunyuan3d.md` (réglages et limites mesurées), `references/part-by-part.md` (découpe et assemblage), `references/case-knight.md` (exemple complet, erreurs et limites).
@@ -21,4 +26,5 @@ Prérequis : Windows, GPU NVIDIA 16 Go, Blender 5.2, Hunyuan3D 2.1 dans `~/Docum
 ## Versions
 Voir `CHANGELOG.md`.
 
-UniRig (VAST-AI) et la méthode de note de `dream-loop` (achimala) sont sous licence MIT. Hunyuan3D 2.1 a sa propre licence (Tencent) : aucun droit dans l'UE, au Royaume-Uni et en Corée du Sud.
+## Licence
+[MIT](LICENSE) : tu peux utiliser, modifier et partager ce dépôt en gardant la mention de l'auteur. Les outils installés à côté gardent la leur ([`THIRD_PARTY.md`](THIRD_PARTY.md)). **Hunyuan3D 2.1 (Tencent) : aucun droit dans l'UE, au Royaume-Uni et en Corée du Sud.**

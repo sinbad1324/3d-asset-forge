@@ -1,0 +1,88 @@
+# PROJECT: read this first to take over
+
+For any AI (Claude, Codex, Gemini) or person who continues this project without having seen the conversations. Order: this file, then `SKILL.md`, then the reference named by the step you are at.
+
+## In one minute
+**Goal**: from a text, a photo or a mesh to a model for a game (shape, colours, skeleton, animation), on the user's own PC, faithful to the picture.
+**How**: a chef (Claude) directs four tools and checks everything with scripts and pictures.
+
+| Tool | Does | Never use it for |
+|---|---|---|
+| Hunyuan3D 2.1 | one picture -> one part with its colours | flat parts, a whole detailed character in one block |
+| Blender 5.2, without window | assembly, skeleton, animation, checks, export | |
+| UniRig | skeleton of animals, arms of humanoids | insects, blocky characters |
+| Kimodo | human movements | animals |
+| Gemini (`agy`) | pictures, and a critic at every step | deciding alone |
+
+## How to work, every time
+1. First time on this PC: `python scripts/doctor.py`. Something missing: `INSTALL.md`.
+2. `python scripts/job.py list`: is a job unfinished? Then `job.py next <folder>` and read its notes.
+3. New job: `python scripts/job.py new <folder> "<request>"`. It gives the 18 steps one by one, asks a proof for each and refuses to jump ahead. **Write every decision, seed, file and link with `job.py note`**: the next session only knows what is written.
+4. Before showing anything: RULE 2 of `SKILL.md`.
+5. **Ask another AI at every checkpoint** (Gemini first, else Codex or a sub-agent with a fresh context). The chef does not see its own mistakes; the other one finds them and can correct them. The author calls this very, very important: RULE 1 of `SKILL.md`.
+6. The user decides on the pictures and on the look. Checks that pass do not mean that it is good: the user found most of the defects first.
+
+## Where things are
+| Look for | File |
+|---|---|
+| Rules, roles, phases | `SKILL.md` |
+| The author's method, 16 steps from pictures to model (explains the 18 steps of `job.py`) | `references/reconstruction.md` |
+| Cutting into parts, repeated parts, flat parts | `references/part-by-part.md` |
+| Generator: settings, limits measured | `references/hunyuan3d.md`, `gpu-settings.md` |
+| Which route for which subject | `references/routes.md` |
+| Skeleton, weights, mistakes made | `references/rigging.md`, `unirig.md`, `humanoid-kimodo.md` |
+| Colours | `references/coloring.md` |
+| When and how to ask Gemini | `references/ask-agy.md` |
+| A complete example with its errors | `references/case-knight.md` |
+| Export to Roblox | `references/roblox-export.md` |
+| What changed, known limits | `CHANGELOG.md` |
+Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `rig`, `unirig`, `anim`, `color`, `qa` (checks), `viewer` (pages), `export`. `profiles/`: joints of the subjects already made.
+
+## Decisions already taken: do not reopen without a new fact
+| Decision | Why |
+|---|---|
+| Hunyuan3D 2.1, not TRELLIS.2 | compared on an ant, a chest and a knight; chosen by the author |
+| Part by part, head always apart | in one block, faces, hands and teeth come out melted |
+| A repeated part is made once and copied | generation is slow and two draws never match |
+| Flat parts are cut out of the picture | Hunyuan3D gave a board of 2.2 million faces for a feather |
+| Insects in rigid pieces, one bone each | soft weights stretch thin legs |
+| UniRig only for the arms of humanoids | its weights stretch faces and melt armour |
+| Its "max" setting is not used | no visible gain, twice the time |
+| Legs solved flat, seen from the side | knees swung sideways by 13 % of the height |
+| One GPU tool at a time | 16 GB are full with one |
+| Limits of the checks are never widened to pass | otherwise they prove nothing |
+
+## State (2026-12-23, v1.5.0)
+- Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan; feathers, folded wings and flight of the toucan.
+- Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon (no eye, melted teeth, two horns instead of three, back too blue).
+- Not tried by anyone else yet: `scripts/hunyuan3d/install.sh` was run in a fresh folder on the author's PC, with the packages and models already there; a PC without anything was never tried.
+- Licence: MIT, chosen by the author on 2026-12-23 (`LICENSE`). Code of others, and the tools that keep their own licence: `THIRD_PARTY.md`. Adding code of someone else: check its licence and add it there first.
+- Giraffe and toucan are example models of UniRig; the first pictures of the leopard and the dragon are examples of Hunyuan3D.
+
+## To do, in this order
+1. Dragon in parts: head, body, one claw, one spike (the author makes the four pictures).
+2. Head of the leopard, from a picture without whiskers; whiskers added in Blender.
+3. Hand of the fighter: the restored picture waits for the author's yes.
+4. Import a character into Roblox Studio: files are written and read back, never imported.
+5. Never tried: a dragon with wings, a snake, a fish.
+6. A final review of v1.4.0 and later by Gemini Carbon: its last answer was "not yet", its points were corrected, it has not looked again.
+
+## Changing this skill
+1. Reproduce the defect and MEASURE it.
+2. Correct the shared script, not one model.
+3. Add a check to `scripts/smoke_test.py` that refuses the old version and accepts the new one.
+4. Write the lesson in the right `references/` file, and in RULE 2 of `SKILL.md` if the user saw it first.
+5. `python scripts/smoke_test.py <empty folder>`: everything PASS. SKIP = the author's models are not on this PC (they are not in this repository); say it.
+6. Ask another AI that has not seen your work to read the change (RULE 1).
+7. Update "State" and "To do" above and `CHANGELOG.md`. Version: vX.Y.0 for something new, vX.Y.Z for a correction. The author says yes to each release. Then: `git add -A`, `git commit`, `git tag -a vX.Y.0 -m vX.Y.0`, `git push origin main vX.Y.0`, `gh release create vX.Y.0 --notes-file <the part of CHANGELOG.md>`, and run the tests from a fresh `git clone`.
+8. No personal data, no model, no key: this repository is PUBLIC.
+
+## Mistakes of earlier sessions, not to repeat
+- Showing a model without the original picture next to it: the gaps were obvious as soon as the user asked for it.
+- Believing "PASS": knees swung sideways while every number was good. Look from the front, the side and close up.
+- Giving percentages without dividing by the size of the model.
+- Opening an animation at 24 images per second instead of 30 (use `scripts/qa/clips.py`).
+- Working alone for hours without asking the second model.
+- Announcing a correction after testing only half of it: "works with an accent" was true for the installation, not for the colours nor the export. Run the whole chain, then speak.
+- pymeshlab and OpenCV refuse every path with an accent, even a relative one: give them a plain temporary folder (see `scripts/generate/run_paint.py`).
+- Saying that this repository was private: check with `gh repo view --json visibility`.

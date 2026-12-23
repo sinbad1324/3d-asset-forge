@@ -1,7 +1,7 @@
 # Flat parts straight from their pictures, no 3D generation: single feathers (tip up, plain background) -> one 1024 texture with alpha (feathers.png) and the outline of each (feathers.json).
 # Hunyuan3D python, run from its folder, 10 s, no GPU:  feather_atlas.py out_dir wing.jpg small.jpg tail.jpg      Look at feathers_check.png (pink = transparent).
 import sys,json,os,numpy as np
-sys.path.insert(0,os.path.expanduser('~/Documents/hunyuan3d/hy3dshape'))
+sys.path.insert(0,os.environ.get('HUNYUAN_DIR',os.path.expanduser('~/Documents/hunyuan3d'))+'/hy3dshape')
 from PIL import Image,ImageFilter
 from scipy import ndimage as nd
 from hy3dshape.rembg import BackgroundRemover
