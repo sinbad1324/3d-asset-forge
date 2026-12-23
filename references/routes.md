@@ -6,7 +6,10 @@
 | Mechanical (doors, turrets, hinged props) | Rigid pieces | one bone per moving part, hinge limits | procedural |
 | Insect / arthropod | Rigid pieces (P3-SAM) | profile JSON (ant, mantis, dragonfly in `profiles/`) | procedural: analytic IK, tripod gait, springs, flight |
 | Spider / 8-legged | Soft, per-limb weights | `scripts/rig/rig_spider.py` | walk, idle, jump (procedural) |
-| Other organic creature (quadruped, snake, bird) | Soft, new profile | new profile + `blender-character-rigging`; UniRig only as an optional first guess, always verified | procedural; consult agy early |
-| Humanoid / biped (generate body and head separately, `part-by-part.md`) | Rigid armour + soft cloth | `profiles/chevalier_humanoid.json` as a base | Kimodo, retargeted (`humanoid-kimodo.md`) |
+| Other organic creature with legs (quadruped, bird) | Soft, automatic rig | UniRig (`unirig.md`), checked with `rig_check.py`; when it misses limbs: new profile + `blender-character-rigging` | `walk_any.py` (2 to 8 legs), the rest by hand; consult agy early |
+| Humanoid / biped (generated in parts, `reconstruction.md` section B) | Rigid armour + soft cloth | `profiles/chevalier_humanoid.json` as a base, arm joints from UniRig (`unirig.md`) | Kimodo, retargeted (`humanoid-kimodo.md`) |
+
+Snake, fish, anything without legs: UniRig never tried, `walk_any.py` refuses it; spine of a few bones and a wave by hand.
+Blocky Roblox-style character: no automatic rig, one rigid piece per part.
 
 A new body plan = a new profile JSON next to the existing ones, not a new script. Consult agy on the profile before rigging.

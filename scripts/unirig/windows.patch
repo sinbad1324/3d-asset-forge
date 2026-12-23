@@ -1,0 +1,260 @@
+diff --git a/configs/model/unirig_ar_350m_1024_81920_float32.yaml b/configs/model/unirig_ar_350m_1024_81920_float32.yaml
+index 7b5a83e..a74f1a4 100644
+--- a/configs/model/unirig_ar_350m_1024_81920_float32.yaml
++++ b/configs/model/unirig_ar_350m_1024_81920_float32.yaml
+@@ -6,7 +6,7 @@ llm:
+   hidden_size: 1024
+   word_embed_proj_dim: 1024
+   do_layer_norm_before: True
+-  _attn_implementation: flash_attention_2
++  _attn_implementation: sdpa
+ 
+ mesh_encoder:
+   __target__: michelangelo_encoder
+diff --git a/configs/system/ar_inference_max.yaml b/configs/system/ar_inference_max.yaml
+new file mode 100644
+index 0000000..039287b
+--- /dev/null
++++ b/configs/system/ar_inference_max.yaml
+@@ -0,0 +1,14 @@
++__target__: ar
++val_interval: 1
++generate_kwargs:
++  max_new_tokens: 2048
++  num_return_sequences: 1
++  num_beams: 30
++  do_sample: True
++  top_k: 5
++  top_p: 0.95
++  repetition_penalty: 3.0
++  temperature: 1.5 # must be a float
++  no_cls: False
++  assign_cls: articulationxl
++  use_dir_cls: False
+\ No newline at end of file
+diff --git a/configs/task/max_skeleton.yaml b/configs/task/max_skeleton.yaml
+new file mode 100644
+index 0000000..992f8f1
+--- /dev/null
++++ b/configs/task/max_skeleton.yaml
+@@ -0,0 +1,30 @@
++mode: predict
++debug: False
++experiment_name: quick_inference_skeleton_articulationxl_ar_256
++resume_from_checkpoint: experiments/skeleton/articulation-xl_quantization_256/model.ckpt
++
++components:
++  data: quick_inference
++  tokenizer: tokenizer_parts_articulationxl_256
++  transform: inference_ar_transform
++  model: unirig_ar_350m_1024_81920_float32
++  system: ar_inference_max
++  data_name: raw_data.npz
++
++writer:
++  __target__: ar
++  output_dir: ~ # export results into the same input folder
++  add_num: False
++  repeat: 1
++  export_npz: predict_skeleton
++  export_obj: skeleton
++  export_fbx: skeleton
++  # export_pc: pc
++
++trainer:
++  max_epochs: 1
++  num_nodes: 1
++  devices: 1
++  precision: bf16-mixed
++  accelerator: gpu
++  strategy: auto
+\ No newline at end of file
+diff --git a/configs/task/max_skin.yaml b/configs/task/max_skin.yaml
+new file mode 100644
+index 0000000..99eefe7
+--- /dev/null
++++ b/configs/task/max_skin.yaml
+@@ -0,0 +1,28 @@
++mode: predict
++debug: False
++experiment_name: quick_inference_skin
++resume_from_checkpoint: experiments/skin/articulation-xl/model.ckpt
++
++components:
++  data: quick_inference
++  transform: inference_skin_max
++  model: unirig_skin
++  system: skin
++  data_name: predict_skeleton.npz # capture data from ar phase
++
++writer:
++  __target__: skin
++  output_dir: results
++  add_num: False
++  repeat: 1
++  save_name: predict
++  export_npz: predict_skin # this must be specified if textured results are required
++  export_fbx: result_fbx
++
++trainer:
++  num_nodes: 1
++  devices: 1
++  precision: bf16-mixed
++  accelerator: gpu
++  strategy: auto
++  inference_mode: True
+diff --git a/configs/transform/inference_skin_max.yaml b/configs/transform/inference_skin_max.yaml
+new file mode 100644
+index 0000000..811f1dd
+--- /dev/null
++++ b/configs/transform/inference_skin_max.yaml
+@@ -0,0 +1,33 @@
++sampler_config: &sampler_config
++  method: mix
++  num_samples: 131072
++  vertex_samples: 32768
++
++tail_config: &tail_config
++  copy_joint_to_tail: False # Be careful ! If tail is important, keep it False !!!
++  connect_tail_to_unique_son: True
++
++order_config: &order_config
++  skeleton_path:
++    vroid: ./configs/skeleton/vroid.yaml
++    mixamo: ./configs/skeleton/mixamo.yaml
++
++predict_transform_config: 
++  augment_config:
++    augment_affine_config:
++      normalize_into: [-1.0, 1.0]
++  tail_config: *tail_config
++  order_config: *order_config
++  vertex_group_config:
++    names: ['voxel_skin']
++    kwargs:
++      voxel_skin:
++        grid: 384 # increase this for better results
++        alpha: 0.5
++        link_dis: 0.00001
++        grid_query: 7
++        vertex_query: 1
++        grid_weight: 3.0
++        # mode: exp
++        backend: open3d # switch to 'open3d' if pyrender does not work
++  sampler_config: *sampler_config
+\ No newline at end of file
+diff --git a/configs/transform/inference_skin_transform.yaml b/configs/transform/inference_skin_transform.yaml
+index 6371b5e..d6d7752 100644
+--- a/configs/transform/inference_skin_transform.yaml
++++ b/configs/transform/inference_skin_transform.yaml
+@@ -29,5 +29,5 @@ predict_transform_config:
+         vertex_query: 1
+         grid_weight: 3.0
+         # mode: exp
+-        backend: pyrender # switch to 'open3d' if pyrender does not work
++        backend: open3d # switch to 'open3d' if pyrender does not work
+   sampler_config: *sampler_config
+\ No newline at end of file
+diff --git a/flash_attn/__init__.py b/flash_attn/__init__.py
+new file mode 100644
+index 0000000..4d9a9f2
+--- /dev/null
++++ b/flash_attn/__init__.py
+@@ -0,0 +1,17 @@
++"""Windows stand-in for flash_attn (no Windows build exists): the two entry points UniRig uses, on PyTorch SDPA."""
++import torch
++import torch.nn.functional as F
++
++
++def flash_attn_varlen_qkvpacked_func(qkv, cu_seqlens, max_seqlen=None, dropout_p=0.0, softmax_scale=None):
++    """qkv (total, 3, heads, dim); attention stays inside each [cu[i], cu[i+1]) sequence."""
++    out = torch.empty_like(qkv[:, 0])
++    starts, lengths = cu_seqlens[:-1].long(), cu_seqlens.diff().long()
++    for n in lengths.unique().tolist():          # same-length sequences go through as one batch
++        if n == 0:
++            continue
++        idx = (starts[lengths == n][:, None] + torch.arange(n, device=qkv.device)).reshape(-1)
++        q, k, v = qkv[idx].view(-1, n, *qkv.shape[1:]).permute(2, 0, 3, 1, 4).unbind(0)
++        r = F.scaled_dot_product_attention(q, k, v, dropout_p=dropout_p, scale=softmax_scale)
++        out[idx] = r.transpose(1, 2).flatten(0, 1).to(out.dtype)
++    return out
+diff --git a/flash_attn/modules/__init__.py b/flash_attn/modules/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/flash_attn/modules/mha.py b/flash_attn/modules/mha.py
+new file mode 100644
+index 0000000..cd9e949
+--- /dev/null
++++ b/flash_attn/modules/mha.py
+@@ -0,0 +1,19 @@
++import torch.nn as nn
++import torch.nn.functional as F
++
++
++class MHA(nn.Module):
++    """Cross-attention only, with flash_attn's parameter names so the released checkpoint loads unchanged."""
++    def __init__(self, embed_dim, num_heads, cross_attn=False):
++        super().__init__()
++        assert cross_attn, "only cross attention is implemented"
++        self.num_heads = num_heads
++        self.Wq = nn.Linear(embed_dim, embed_dim)
++        self.Wkv = nn.Linear(embed_dim, 2 * embed_dim)
++        self.out_proj = nn.Linear(embed_dim, embed_dim)
++
++    def forward(self, x, x_kv):
++        split = lambda t: t.unflatten(-1, (self.num_heads, -1)).transpose(1, 2)
++        k, v = self.Wkv(x_kv).chunk(2, dim=-1)
++        out = F.scaled_dot_product_attention(split(self.Wq(x)), split(k), split(v))
++        return self.out_proj(out.transpose(1, 2).flatten(2))
+diff --git a/run.py b/run.py
+index ba04598..24e4b6c 100644
+--- a/run.py
++++ b/run.py
+@@ -39,6 +39,8 @@ def nullable_string(val):
+ 
+ if __name__ == "__main__":
+     torch.set_float32_matmul_precision('high')
++    import box
++    torch.serialization.add_safe_globals([box.Box, box.box.Box, box.BoxList])   # plain config data stored in the skin checkpoint; keeps weights_only loading on
+     
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--task", type=str, required=True)
+diff --git a/src/inference/download.py b/src/inference/download.py
+index eb3d9b0..5f99ff4 100644
+--- a/src/inference/download.py
++++ b/src/inference/download.py
+@@ -1,3 +1,4 @@
++import os
+ from huggingface_hub import hf_hub_download
+ 
+ def download(ckpt_name: str) -> str:
+@@ -7,6 +8,9 @@ def download(ckpt_name: str) -> str:
+         'experiments/skin/skeleton/model.ckpt': 'skin/skeleton/model.ckpt',
+     }
+     
++    local = {'skeleton/articulation-xl_quantization_256/model.ckpt': 'weights/skeleton.ckpt', 'skin/articulation-xl/model.ckpt': 'weights/skin.ckpt'}.get(MAP.get(ckpt_name))
++    if local and os.path.exists(local):
++        return local
+     try:
+         if ckpt_name not in MAP:
+             print(f"not found: {ckpt_name}")
+diff --git a/test_flash_shim.py b/test_flash_shim.py
+new file mode 100644
+index 0000000..1f89e16
+--- /dev/null
++++ b/test_flash_shim.py
+@@ -0,0 +1,14 @@
++"""Shim against plain written-out attention. Run: .venv/Scripts/python.exe test_flash_shim.py"""
++import torch
++from flash_attn import flash_attn_varlen_qkvpacked_func as f
++from flash_attn.modules.mha import MHA
++torch.manual_seed(0)
++qkv, cu, s = torch.randn(23, 3, 4, 8), torch.tensor([0, 8, 16, 23]), 0.3
++ref = torch.cat([torch.einsum("hqk,khd->qhd", (torch.einsum("qhd,khd->hqk", p[:, 0], p[:, 1]) * s).softmax(-1), p[:, 2])
++                 for p in (qkv[a:b] for a, b in zip(cu, cu[1:]))])
++assert torch.allclose(f(qkv, cu, softmax_scale=s), ref, atol=1e-5)
++m, x, y = MHA(32, 4, cross_attn=True), torch.randn(2, 5, 32), torch.randn(2, 7, 32)
++q, kv = m.Wq(x).view(2, 5, 4, 8), m.Wkv(y).view(2, 7, 2, 4, 8)
++a = (torch.einsum("bqhd,bkhd->bhqk", q, kv[:, :, 0]) / 8 ** .5).softmax(-1)
++assert torch.allclose(m(x, y), m.out_proj(torch.einsum("bhqk,bkhd->bqhd", a, kv[:, :, 1]).reshape(2, 5, 32)), atol=1e-5)
++print("shim ok")

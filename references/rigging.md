@@ -5,7 +5,8 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 ## Method
 - **Rigid route** (insects, mechanical): P3-SAM labels on the untextured `*_shape.glb`, then one rigid piece per bone, 100% weight on one bone, no blending. `scripts/rig/run_p3_rig.sh <species_dir> <in.glb> <profile.json> <prefix>`.
 - **Soft route** (organic): per-limb skin weights (`rig_spider.py` pattern). After EVERY re-rig count abdomen-dominant vertices with `|x| > 0.35`: about 100 is right, about 900 means weights leak onto the legs.
-- **Humanoid route**: `rig_humanoid.py` + a profile JSON, see `humanoid-kimodo.md`.
+- **Humanoid route**: `rig_humanoid.py` + a profile JSON, see `humanoid-kimodo.md`. First guess of the joints: `find_joints.py`, then the arms from UniRig (`unirig_joints.py`): saves the hand correction.
+- **Automatic route** (quadruped, bird, unknown creature): UniRig then `walk_any.py`, see `unirig.md`.
 - **Joints**: described in a profile JSON per body plan: name, parent, pivot, axis, hinge or ball, min/max, rigid or soft. Pivot goes on the REAL hinge (wing root near the thorax), not on a cut plane. Leg chain: `Coxa / Femur / Tibia / Tarsus`.
 - **Joint balls** hide cuts: size = 0.8 x median limb thickness near the joint, icosphere subdiv 2, smooth, UV copied from the nearest limb vertex.
 - **Limits**: enforced every frame in the viewer (`joint_limits.js`, test `test_limits.mjs` must show 0 degree overshoot). Mantis head yaw +-35, prothorax +-10.
@@ -22,6 +23,10 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - **Sew before anything else**: glTF import cuts the mesh at every UV seam. Decimating or unwrapping it like that gives cracks and thousands of UV islands (`clips.sew`).
 
 ## Mistakes already made (do not repeat)
+- **Expecting an automatic rig to replace the rules.** UniRig alone on the two humanoids: face stretched 45 %, breastplate and buckle melting, vest torn with the arms up. It knows bones, not materials: rigid armour, belt, face and skirt still need our own rules.
+- **Mixing two rigs by copying weights**: UniRig's weights on our skeleton gave the worst arms of all (23 %). Take its joints, never its weights, on a humanoid.
+- **Measuring in units of the model size**: the wings of a toucan made every threshold five times too large and its feet "slid" in the air. Compare a foot with the height of its own step.
+- **Lowering the body for the step forward only**: the leg was too short for the step backward. Test both ends of the movement.
 - **Tuning weights on cloth welded to skin.** On the fighter I spent a dozen variants on the shoulders; the user saw it at once ("weak weights") and agy named the cause: the vest had no real edge. If two materials move differently, CUT them into two parts first (`split_coat.py`), then rig. Weights cannot fix a missing cut.
 - **No clavicles, two spine bones, one twist-free arm** on a sleeveless character: shoulders look pinched and caps stand up like wings. Default for a humanoid: Spine1, Spine2, Chest, clavicle, ArmSwing + ArmTwist, and the twist grows along the arm (none at the shoulder).
 - **Shoulder pivot**: it belongs at the centre of the round shoulder. 3 cm too high made a bump come through the vest when running.
@@ -41,7 +46,7 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - Joint limits only in the spec, not enforced: head yaw +-120.
 
 ## QA gate
-`blender -b --factory-startup --python scripts/qa/qa_gate.py -- rig.glb spec.json outdir` gives a report and a contact sheet (6 spec-bounded poses x 4 views). Check piece count, stray islands, gap at joints (< 0.015 x body length), BVH overlaps, then LOOK at the sheet. `scripts/qa/check_feet.py`, `dump_rig.py`, `plot_rig.py` help on legs. Skill `blender-asset-qa` adds multi-angle visual checks.
+`blender -b --factory-startup --python scripts/qa/qa_gate.py -- rig.glb spec.json outdir` gives a report and a contact sheet (6 spec-bounded poses x 4 views). Check piece count, stray islands, gap at joints (< 0.015 x body length), BVH overlaps, then LOOK at the sheet. `scripts/qa/check_feet.py`, `dump_rig.py`, `plot_rig.py` help on legs. Any other skeleton: `rig_check.py` (pictures and forgotten points, NOT a pass mark) and `check_creature_walk.py` (pass or fail). Skill `blender-asset-qa` adds multi-angle visual checks.
 
 ## Known pitfalls NOT yet hit here (general practice from a Gemini review, unverified): check them
 - Unapplied or negative object scale/transforms; Blender Z-up vs glTF Y-up and bone roll (limits clamp the wrong axis).

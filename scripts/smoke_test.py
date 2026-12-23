@@ -1,6 +1,6 @@
 """Runs every rig, colour, QA, viewer and export script on COPIES of already made models, and prints PASS or FAIL.
 python scripts/smoke_test.py <work_dir> [name ...]      about 1 min, no GPU. Inputs: ~/Documents/3d_models and ~/Documents/spider_3d."""
-import concurrent.futures as cf, json, os, re, shutil, subprocess, sys, time
+import concurrent.futures as cf, json, os, re, shutil, socket, struct, subprocess, sys, time
 H = os.path.expanduser('~').replace('\\', '/'); K = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); W = os.path.abspath(sys.argv[1]).replace('\\', '/'); os.makedirs(W, exist_ok=True)
 BL = os.environ.get('BLENDER', 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'); PY = f'{H}/Documents/hunyuan3d/.venv/Scripts/python.exe'; BASH = 'C:/Program Files/Git/bin/bash.exe'
 M, SP = f'{H}/Documents/3d_models', f'{H}/Documents/spider_3d'
@@ -15,7 +15,9 @@ def insect(n):
     sp, prof, glb, spec, pieces = INS[n]; d = f'{W}/{n}'; os.makedirs(d+'/rig', exist_ok=True); shutil.copy(f'{M}/{sp}/rig/{prof}.json', d+'/rig/p.json'); p = json.load(open(d+'/rig/p.json')); src = p['p3sam']['shape_path'].replace('_shape.glb', '.glb')
     t = sh(BASH, f'{K}/rig/run_p3_rig.sh', d, src, 'rig/p.json', 'rig/out', env={'PYVENV': PY, 'BLENDER': BL}, want=['RIGID pieces'], out=[d+'/rig/out.glb']); got = int(t.split('RIGID pieces')[1].split()[0]); assert got == pieces, f'{got} pieces instead of {pieces}'
     q = blend(None, 'qa/qa_gate.py', d+'/rig/out.glb', f'{K}/../profiles/{spec}.json', d+'/qa', code=None, out=[d+'/qa/out_qa_report.json']); rep = json.load(open(d+'/qa/out_qa_report.json'))
-    assert rep['pass'], rep['errors'][:3]; return f'{got} pieces, QA gate passes'
+    assert rep['pass'], rep['errors'][:3]
+    if n == 'ant': blend(None, 'anim/walk_any.py', d+'/rig/out.glb', d+'/walk.glb', 'legs=6', 'lift=.2', want=['WALK 6 legs']); blend(None, 'qa/check_creature_walk.py', d+'/walk.glb', want=['CREATURE WALK PASS'])
+    return f'{got} pieces, QA gate passes'+(', walks on 6 legs' if n == 'ant' else '')
 def viewer():
     d = f'{W}/viewer'; b = d+'/_viewer_build'; os.makedirs(d, exist_ok=True)
     if not os.path.isdir(b+'/node_modules'): shutil.copytree(f'{M}/fourmi_rousse/_viewer_build', b, dirs_exist_ok=True)
@@ -30,8 +32,8 @@ def spider():
 def bad_rig():   # the gate must REFUSE the old soft-skinned ant
     d = f'{W}/bad'; t = blend(None, 'qa/qa_gate.py', f'{M}/fourmi_rousse/rig/fourmi_rousse_rigged.glb', f'{K}/../profiles/fourmi_rousse_spec.json', d, code=1, want=['edge stretch']); return 'old stretched ant refused, as it should be'
 C = f'{M}/compare'; H_ = C+'/humanoid'; CLIPS = [f'{n}={C}/knight_anim/{n.lower()}'+(':loop' if n in ('Walk', 'Run') else '') for n in ('Walk', 'Run', 'Sword', 'Crouch', 'Cheer')]
-def rig_and_test(d, model, prof, chin=True):
-    os.makedirs(d, exist_ok=True); blend(None, 'rig/rig_humanoid.py', model, prof, d+'/a.glb', *CLIPS, want=['5 clips'], out=[d+'/a.glb']); return blend(None, 'qa/stretch_test.py', d+'/a.glb', d+'/t', *(['chin=0.70'] if chin else []), want=['worst per part'])
+def rig_and_test(d, model, prof, chin=.70):
+    os.makedirs(d, exist_ok=True); blend(None, 'rig/rig_humanoid.py', model, prof, d+'/a.glb', *CLIPS, want=['5 clips'], out=[d+'/a.glb']); return blend(None, 'qa/stretch_test.py', d+'/a.glb', d+'/t', *([f'chin={chin}'] if chin else []), want=['worst per part'])
 def knight():
     t = rig_and_test(W+'/knight', H_+'/knight_v3_light.glb', f'{K}/../profiles/chevalier_humanoid.json'); assert 'face PASS' in t and 'skirt PASS' in t, t[-600:]; p = max(map(float, re.findall(r'Sleeve_[LR] ([\d.]+)% in', t))); assert p < 10, f'sleeves {p}%'
     w = blend(None, 'qa/check_walk.py', W+'/knight/a.glb', 'Walk', want=['vertex gap mean 0.0000']); blend(None, 'qa/anim_shots.py', W+'/knight/a.glb', W+'/knight/s', '-35', '2', 'clip=Run', want=['SHOTS 2'], out=[W+'/knight/s_-35_001.png']); return f'5 clips, face and skirt pass, sleeves {p} %'
@@ -42,23 +44,66 @@ def one_piece():
     g = max(sum((x-y)**2 for x, y in zip(a[k], b[k]))**.5 for k in b); assert g < .08, f'joint {g:.3f} away from the hand-placed one'; rig_and_test(d, d+'/b.glb', d+'/p.json', False); return f'joints found within {g:.3f} of the hand-placed ones, 5 clips'
 def new_head():      # one-piece body, its head replaced: the hole left at the neck used to break the automatic weights
     d = W+'/new_head'; os.makedirs(d, exist_ok=True); f = C+'/fighter_parts'; blend(None, 'rig/find_joints.py', f+'/body2.glb', d+'/b.glb', d+'/guess.json', d+'/c.png', out=[d+'/b.glb']); blend(None, 'assemble/attach_head.py', d+'/b.glb', f+'/head.glb', d+'/full.glb', 'chin=.655', 'headchin=.855', want=['HEAD scale'], out=[d+'/full.glb'])
-    blend(None, 'assemble/split_coat.py', d+'/full.glb', d+'/split.glb', 'color=.45,.09,.09', 'top=-.10', 'arms=.2', want=['COAT parts', 'Arm_L'], out=[d+'/split.glb']); blend(None, 'export/lighten.py', d+'/split.glb', d+'/l.glb', '50000', '512', want=['LIGHT']); t = rig_and_test(d, d+'/l.glb', f'{K}/../profiles/combattant_humanoid.json')
+    blend(None, 'assemble/split_coat.py', d+'/full.glb', d+'/split.glb', 'color=.45,.09,.09', 'top=-.10', 'arms=.2', want=['COAT parts', 'Arm_L'], out=[d+'/split.glb']); blend(None, 'export/lighten.py', d+'/split.glb', d+'/l.glb', '50000', '512', want=['LIGHT']); t = rig_and_test(d, d+'/l.glb', f'{K}/../profiles/combattant_humanoid.json', .66)
     assert all(x+' PASS' in t for x in ('face', 'skirt', 'hands')), t[-700:]; p = sum(k*float(re.search(n+r' ([\d.]+)% in', t).group(1)) for n, k in (('Coat', .37), ('Legs', .33), ('Arm_L', .15), ('Arm_R', .15))); assert p < 12, f'body {p}%'; return f'second character: head attached, coat and arms split, 5 clips, face, skirt and hands pass, body {p:.1f} %'      # weighted by the faces of each part
+U = C+'/unirig'
+def tree(cuff=0, hair=0, floor=0):      # made-up humanoid skeleton: right arm at x -.2, elbow -.42, wrist -.6
+    T = {'root': (0, 0, -1, None), 'hips': (0, 0, 0, 'root')} if floor else {'hips': (0, 0, 0, None)}; T.update(sp=(0, 0, .3, 'hips'), neck=(0, 0, .6, 'sp'), head=(0, 0, .7, 'neck'), top=(0, 0, .95, 'head'))
+    for m in (1, -1):
+        for n, x, z, p in (('leg', .12, 0, 'hips'), ('shin', .13, -.45, 0), ('foot', .13, -.9, 0), ('clav', .05, .52, 'sp'), ('arm', .2, .5, 0), ('fore', .42, .3, 0), ('hand', .6, .1, 0)): T[f'{n}{m}'] = (x*m, 0, z, p or last); last = f'{n}{m}'
+        for i in range(4): T[f'f{i}{m}'] = (.66*m, .02*i, 0, f'hand{m}')
+        if cuff: T[f'cuff{m}'] = (.45*m, -.05, .3, f'fore{m}')
+        if hair: T[f'hair{m}'] = (.45*m, 0, .8, 'head')
+    return T
+def unirig_joints():  # arms placed by UniRig: every test of the fighter passes; what is not a humanoid must be REFUSED
+    d = W+'/unirig'; os.makedirs(d, exist_ok=True); f = 'rig/unirig_joints.py'; base = f'{K}/../profiles/combattant_humanoid.json'; blend(None, f, U+'/fighter_max/skeleton.fbx', base, d+'/p.json', want=['UNIRIG joints 5 of'], out=[d+'/p.json']); sys.path.insert(0, K+'/rig'); import unirig_joints as uj; P = json.load(open(base, encoding='utf8'))
+    for k in ({}, {'cuff': 1}, {'hair': 1}, {'floor': 1}): T = tree(**k); J = uj.joints(T, *uj.names(T)); got = [J[n][0] for n in ('RightArm', 'RightForeArm', 'RightHand')]+[J['Hips'][2]]; assert got == [-.2, -.42, -.6, 0], (k, got)      # a cuff on the forearm used to shift the whole arm by one joint, without a word
+    P['joints']['RightHand'][2] += .3; json.dump(P, open(d+'/bad.json', 'w')); blend(None, f, U+'/fighter_max/skeleton.fbx', d+'/bad.json', d+'/x.json', code=1, want=['away from the base profile'])
+    for n in ('giraffe', 'huss'): blend(None, f, f'{U}/{n}_max/skeleton.fbx', base, d+'/x.json', code=1, want=['AssertionError'])
+    t = rig_and_test(d, C+'/fighter_parts/fighter_light.glb', d+'/p.json', .66); assert all(x+' PASS' in t for x in ('face', 'skirt', 'hands')), t[-700:]; return 'arms from UniRig: face, skirt and hands pass; giraffe and blocky character refused'
+def walks(d, n, legs, *more, rig='', want=(), sees='CREATURE WALK PASS'):
+    os.makedirs(d, exist_ok=True); blend(None, 'anim/walk_any.py', rig if '.glb' in rig else f'{U}/{rig or n+"_max"}/rigged.glb', f'{d}/{n}.glb', f'legs={legs}', *more, want=[f'WALK {legs} legs', *want]); blend(None, 'qa/check_creature_walk.py', f'{d}/{n}.glb', want=['CREATURE WALK PASS', sees])
+def creature_walk():
+    d = W+'/walk'; os.makedirs(d, exist_ok=True); blend(None, 'qa/rig_check.py', U+'/giraffe_max/rigged.glb', d+'/chk', want=['"bones": 44', '"unweighted_points": 0'], out=[d+'/chk_rest.png', d+'/chk_bent.png'])
+    walks(d, 'giraffe', 4, want=['bone_27 bone_32 bone_21 bone_37'])        # left hind, left front, right hind, right front, as a real giraffe
+    walks(d, 'spider', 8, 'stride=1.1', 'lift=.3'); walks(d, 'leopard', 4, rig='leopard_light', want=['NOT LEGS'], sees='not a foot')
+    for k, n, *o in (('cow', 4), ('spider', 8, 'lift=.2')): blend(None, 'qa/fake_creature.py', f'{d}/{k}0.glb', k, want=['FAKE']); walks(d, 'fake_'+k, n, *o, rig=f'{d}/{k}0.glb')        # straight legs; two legs of one side on the same bone
+    return 'giraffe, spider, leopard (tail on the ground), straight-legged cow and odd spider walk without sliding'
+def bad_walk():      # what must be REFUSED
+    d = W+'/bad_walk'; w, q, g, x = 'anim/walk_any.py', 'qa/check_creature_walk.py', U+'/giraffe_max/rigged.glb', d+'/x.glb'; walks(d, 'giraffe', 4)
+    for src, a, why in ((g, 'legs=6', '4 legs found instead of 6'), (g, 'front=x', 'look along the other axis'), (U+'/leopard_light/rigged.glb', 'front=x', 'are not left and right'), (U+'/dragon_light/rigged.glb', 'legs=4', 'two chains of bones in the same leg')): blend(None, w, src, x, a, *(['legs=4'] if a[0] == 'f' else []), code=1, want=[why])
+    for k, why in (('float', 'FAIL feet that never land'), ('skate', 'FAIL slip'), ('splay', 'knees sideways')): blend(None, 'qa/spoil_walk.py', d+'/giraffe.glb', f'{d}/{k}.glb', k, 'bone_24' if k != 'splay' else 'bone_28', want=['SPOILT']); blend(None, q, f'{d}/{k}.glb', code=1, want=['CREATURE WALK FAIL', why])
+    blend(None, w, g, x, code=1, want=['legs=<real number of legs> is missing']); blend(None, q, d+'/giraffe.glb', 'front=y', code=1, want=['CREATURE WALK FAIL']); return 'doubled legs, wrong or missing leg count, wrong front, walking backwards, a leg stuck in the air, a leg opening sideways and feet drifting sideways refused'
+def feathers():       # pictures of three feathers -> 169 copies on the toucan, wings folded while it walks, flight
+    d = W+'/feathers'; os.makedirs(d, exist_ok=True); f = C+'/feathers'; sh(PY, f'{K}/assemble/feather_atlas.py', d, *(f'{f}/{x}.jpg' for x in ('wing', 'small', 'tail')), cwd=H+'/Documents/hunyuan3d', out=[d+'/feathers.png', d+'/feathers.json']); blend(None, 'assemble/refeather_toucan.py', U+'/bird_max/rigged.glb', d+'/rig.glb', d, want=["'wing': 94, 'small': 68, 'tail': 7"])
+    walks(d, 'walk', 2, rig=d+'/rig.glb'); blend(None, 'anim/fly_toucan.py', d+'/walk.glb', d+'/anim.glb', want=['CLIPS']); blend(None, 'qa/check_creature_walk.py', d+'/anim.glb', 'clip=Walk', want=['CREATURE WALK PASS']); return '169 feathers from 3 pictures, walks with folded wings, flight clip written'
+def sheet():          # five sides next to the reference
+    d = W+'/sheet'; os.makedirs(d, exist_ok=True); g = C+'/knight_parts/pauldron'; blend(None, 'qa/views.py', g+'.glb', d+'/s.png', g+'_shape_nobg.png', want=['VIEWS 5 sides'], out=[d+'/s.png']); w, h = struct.unpack('>II', open(d+'/s.png', 'rb').read(24)[16:]); assert (w, h) == (2400, 1440), (w, h); blend(None, 'qa/views.py', d+'/none.glb', d+'/x.png', code=1); blend(None, 'qa/views.py', U+'/bird_max/rigged.glb', d+'/b.png', want=['size [1.636, 1.28, 0.336]']); return 'sheet of 2400 x 1440 written, rigged model measured without the hidden sphere, missing model refused'
+def seen(*files): sh(PY, '-c', "import sys, numpy as np; from PIL import Image\nfor f in sys.argv[1:]: assert np.asarray(Image.open(f).convert('L')).astype(float).std() > 2, f+' is blank'", *files)
+def pictures():       # a creature of 1.5 cm once gave blank pictures
+    d = W+'/pictures'; os.makedirs(d, exist_ok=True); g = d+'/tiny.glb'; blend(None, 'qa/fake_creature.py', g, 'cow', '.01', want=['FAKE']); blend(None, 'generate/render_glb.py', g, d+'/r.png'); blend(None, 'qa/closeup.py', g, d+'/c', 'clay'); blend(None, 'qa/views.py', g, d+'/v.png'); blend(None, 'qa/rig_check.py', g, d+'/k')
+    blend(None, 'qa/closeup.py', H_+'/knight_v3_light.glb', d+'/t', 'tex'); f = ['r', 'c_0', 'c_1', 'c_2', 'v', 'k_rest', 'k_side', 'k_bent', 't_0', 't_1', 't_2']; seen(*(f'{d}/{x}.png' for x in f)); return f'{len(f)} pictures, none blank'
+def phone():          # the page with the model inside, opened by a real browser at phone size (needs the network: three.js)
+    d = W+'/phone'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d+'/site'); sh(sys.executable, f'{K}/viewer/pack_viewer.py', H_+'/knight_v3_light.glb', d+'/site/index.html', 'Test', want=['PACKED'])
+    c = os.environ.get('CHROME', 'C:/Program Files/Google/Chrome/Application/chrome.exe'); assert os.path.exists(c), 'Chrome not found: set CHROME'; s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close(); web = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '-d', d+'/site'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try: sh('node', f'{K}/viewer/phone_shot.mjs', c, d+'/profile', f'http://127.0.0.1:{port}/', d+'/shot', want=['triangles'])
+    finally: web.kill()
+    seen(*(f'{d}/shot{i}.png' for i in (1, 2, 3))); return 'page opened, model shown with and without texture'
 def relief():
     d = W+'/relief'; os.makedirs(d, exist_ok=True); blend(None, 'color/bake_normal.py', C+'/knight_parts/pouch_shape.glb', C+'/knight_parts/pouch.glb', d+'/n.glb', want=['BAKE done'], out=[d+'/n.glb']); blend(None, 'color/bake_normal.py', C+'/knight_parts/tunic_shape.glb', C+'/knight_parts/pouch.glb', d+'/x.glb', want=['not the same part'], code=1); blend(None, 'export/lighten.py', H_+'/knight_v3.glb', d+'/l.glb', '3000', '256', want=['budget too small'], code=1); return 'baked; wrong pair refused; too small budget refused'
 def roblox(): d = W+'/rbx'; blend(None, 'export/roblox_character.py', H_+'/knight_v3_anim.glb', H_+'/knight_v3.glb', d, 'Knight', 'size=1024', want=['ROBLOX done', 'clip Walk 30'], out=[d+'/Knight.fbx', d+'/Knight@Run.fbx', d+'/Knight_normal.png']); return 'one mesh, 4 maps, 5 clip files, read back'
-def floor(): t = sh(PY, f'{K}/generate/checks.py', C+'/fighter_parts/body_shape.glb', C+'/knight_parts/tunic_shape.glb', C+'/knight_parts/forearm_shape.glb'); assert t.count('FLOOR DISC') == 1 and t.startswith('FLOOR DISC'), t; return 'floor disc found, good parts accepted'
+def floor(): t = sh(PY, f'{K}/generate/checks.py', C+'/fighter_parts/body_shape.glb', C+'/knight_parts/tunic_shape.glb', C+'/knight_parts/forearm_shape.glb', C+'/feathers/hunyuan/wing_shape.glb'); assert [x.startswith('FLOOR DISC') for x in t.splitlines()[:4]] == [True, False, False, True], t; return 'floor disc and flat board found, good parts accepted'
 def watchdog():       # a stuck generation must be killed, child included
     s = open(f'{K}/generate/generate.py', encoding='utf8').read().split('a = argparse')[0]; g = {'__file__': f'{K}/generate/generate.py', '__name__': 'x'}; exec(s, g); g['used_mib'] = lambda: 0; g['LIMIT_S'] = {'shape': 3}; g['HY'] = W; f = W+'/alive.txt'; t = time.time()
     try: g['run']('shape', [PY, '-c', f"import time\nwhile 1: open(r'{f}','w').write(str(time.time())); time.sleep(.2)"], W+'/never.glb'); raise RuntimeError('not stopped')
     except SystemExit as e: assert 'stopped after' in str(e), e
     time.sleep(1); a = open(f).read(); time.sleep(1); assert open(f).read() == a, 'the child process is still running'; return f'stuck job killed after {time.time()-t-2:.0f} s'
-JOBS = {'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
+JOBS = {'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'unirig_joints': unirig_joints, 'creature_walk': creature_walk, 'bad_walk': bad_walk, 'feathers': feathers, 'sheet': sheet, 'pictures': pictures, 'phone': phone, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
 pick = sys.argv[2:] or list(JOBS); bad = 0
 def run(n):
     t = time.time()
     try: return n, 'PASS', JOBS[n](), time.time()-t
     except Exception as e: return n, 'FAIL', f'{type(e).__name__}: {e}', time.time()-t
-with cf.ThreadPoolExecutor(4) as ex:
+with cf.ThreadPoolExecutor(max(4, min(9, (os.cpu_count() or 8)//3))) as ex:      # each Blender takes 1 to 2.5 GB of memory
     for n, s, m, t in ex.map(run, pick): print(f'{s} {n} ({t:.0f} s) {m}', flush=True); bad += s == 'FAIL'
 sys.exit(bad)

@@ -16,15 +16,23 @@ The user insisted on this several times (Claude "asks for very little advice"). 
 | # | When | Send | Ask |
 |---|---|---|---|
 | 1 | Cutting plan, before any generation | reference, detail inventory, list of parts | What is missing? Which parts should be cut further, merged, or modelled in Blender? |
-| 2 | Each part image, before using the GPU | reference + part image | Differences in silhouette, length, proportions, hidden details? OK for a generator? |
-| 3 | Each generated part | textured + clay close-ups, part image | What is wrong? Regenerate or fix in Blender? |
-| 4 | Assembly | same angle as the reference, front, 3/4, back, close-ups of head, torso, hands, feet | List the 8 most visible differences, worst first, with a fix for each |
+| 2 | Each part image, restored or redrawn, before using the GPU | reference, crop, new image | Differences in silhouette, length, proportions, hidden details? OK for a generator? |
+| 3 | Each generated part | `qa/views.py` sheet (five sides, colour and clay, with the pictures) + close-ups | List of `reconstruction.md` section D: what is wrong, missing or invented? Regenerate or fix in Blender? |
+| 4 | Assembly | `views.py` of the whole; same angle as the reference, front, 3/4, back, close-ups of head, torso, hands, feet | List the 8 most visible differences, worst first, with a fix for each |
 | 5 | Profile JSON, before rigging | measurements + JSON | Wrong pivots? Parts that will tear or poke through? |
 | 6 | Rig | `stretch_test.py` numbers and pose pictures, FACE close-ups | Which joints fail, and which weights to change? |
 | 7 | Animation | frames from 3 angles, animated face close-ups, `check_walk.py` numbers | What looks unnatural or deformed compared with the reference? |
 | 8 | Before delivery | everything the user will see, at phone size | What will the user complain about first? |
 
 Simple prop in one piece: 2, 4 and 8 are enough. Same defect after 2 fixes: agy takes over (SKILL.md, takeover rules).
+
+## Scored judge: is the new version really closer to the reference?
+Method taken from `dream-loop` (achimala, MIT; also installed as a skill, for games and web pages). Use it at checkpoint 4, and each time you redo a model that was refused: one score before, one after, same three pictures.
+- Pictures in one folder: `target.png` (reference), `current_front.png` (same angle), `current_closeups.png` (`qa/closeup.py`: body, bust, face). Fresh context, `neon-high`, no word about which version it is.
+> "Do not write files and do not run shell commands; look at the images and answer in text. You are judging how close a 3D model is to its target image. target.png is the target. current_front.png is the current 3D model from the front. current_closeups.png shows close-ups of the current 3D model. Ignore the background, the light and the image size. Score, fractional allowed: Shape (0-3): silhouette, proportions, place and size of every element. Colour (0-3): hue and brightness of every zone, patterns, limits between two colours. Surface (0-3): sharpness of the texture, folds, relief, small objects; nothing blurry, melted, plastic or smeared unless the target is. Details (0-1): everything else. Be nitpicky and precise. List every gap, worst first: where, what exactly gives the wrong impression, how to fix it on a 3D model (new generation of that part, mesh edit, texture edit). Do not sugarcoat. End with one line: TOTAL x/10 (shape a, colour b, surface c, details d)."
+- **How far to trust it** (ONE character, two versions, three blind runs each): refused fighter 3.0, 3.2, 3.7; accepted fighter 4.7, 5.1, 5.3. Always the right order, but **a difference under 1 point is noise**, and it is severe: a model the user liked gets 5. Aim at progress, never at a fixed mark such as 8.
+- The list of gaps matters more than the mark: the same ones came back in every run (fused fingers, stocky body, jagged colour at the armholes).
+- **Stall rule: no gain of a full point in 2 rounds, or a gap you worked on is still named after 2 tries = stop retouching and change the method** (generate that part again, cut it out, model it by hand). Gaps you have not touched yet do not count.
 
 ## Ready-to-copy call
 Copy the pictures to `C:/Users/Public/3d_staging/review/` first (no personal data in names or text), then launch the `agy-rescue` agent in the background:

@@ -36,8 +36,9 @@ try {
   const scene = new T.Scene(); scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .7;
   const sun = new T.DirectionalLight(0xfff1d8, 2.2); sun.position.set(-2, 4, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6 }); sun.shadow.normalBias = .02; scene.add(sun);
   const floor = new T.Mesh(new T.CircleGeometry(3, 48), new T.ShadowMaterial({ opacity: .35 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -1; floor.receiveShadow = true; scene.add(floor);
-  const cam = new T.PerspectiveCamera(32, 1, .05, 50), c = new OrbitControls(cam, r.domElement); c.enableDamping = true; c.minDistance = .5; c.maxDistance = 12;
-  const home = () => { const d = 4.3 * Math.max(1, .62 / cam.aspect); cam.position.set(-d * .5, .25, d * .87); c.target.set(0, -.02, 0); };
+  const cam = new T.PerspectiveCamera(32, 1, .05, 50), c = new OrbitControls(cam, r.domElement); c.enableDamping = true; c.minDistance = .5; c.maxDistance = 16;
+  let mid = 0, wide = 0;      // middle height of the model, half of its width seen by the camera
+  const home = () => { const d = Math.max(4.3 * Math.max(1, .62 / cam.aspect), .4 + wide / (Math.tan(Math.PI * 16 / 180) * cam.aspect)); cam.position.set(-d * .5, mid + .25, d * .87); c.target.set(0, mid - .02, 0); };
   const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; size(); home(); addEventListener('resize', size);
   // pack_viewer.py puts the model inside the page (visitors of a public artifact do not receive the .glb file); otherwise it is read next to the page
   const parts = [], inl = $('glb');
@@ -48,11 +49,15 @@ try {
     for (let x; !(x = await rd.read()).done;) { parts.push(x.value); n += x.value.length; msg('Chargement du modèle… ' + (n / 1e6).toFixed(1) + ' Mo'); }
   }
   const g = await new GLTFLoader().parseAsync(await new Blob(parts).arrayBuffer(), ''); scene.add(g.scene);
+  // any size: longest side = 2, on the floor, centred
+  g.scene.updateMatrixWorld(true); const bx = new T.Box3().setFromObject(g.scene, true), sz = bx.getSize(new T.Vector3()), k = 2 / Math.max(sz.x, sz.y, sz.z), ce = bx.getCenter(new T.Vector3());
+  const fit = new T.Group(); fit.scale.setScalar(k); fit.position.set(-ce.x * k, -1 - bx.min.y * k, -ce.z * k); fit.add(g.scene); scene.add(fit); mid = sz.y * k / 2 - 1; wide = (sz.x * .87 + sz.z * .5) * k / 2; home();
   const clay = new T.MeshStandardMaterial({ color: 0xbdb8ae, roughness: .8 }), orig = new Map(); let tris = 0;
   g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; orig.set(o, o.material); tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  if (![...orig.values()].some(m => [].concat(m).some(x => x.map))) { orig.forEach((m, o) => { orig.set(o, clay); o.material = clay; }); $('tex').hidden = true; }      // no texture: clay, else it renders black
   const mix = new T.AnimationMixer(g.scene), on = (id, f) => $(id).onclick = () => { const v = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', v); f(v); };
   // one button per clip; pressing the active one goes back to the rest pose
-  const FR = { Walk: 'Marche', Run: 'Course', Sword: 'Épée', Crouch: 'Accroupi', Cheer: 'Victoire' }, order = Object.keys(FR), rank = a => (order.indexOf(a.name) + 99) % 99; let cur = null;
+  const FR = { Walk: 'Marche', Run: 'Course', Fly: 'Vol', Sword: 'Épée', Crouch: 'Accroupi', Cheer: 'Victoire' }, order = Object.keys(FR), rank = a => (order.indexOf(a.name) + 99) % 99; let cur = null;
   const clips = [...g.animations].sort((a, b) => rank(a) - rank(b)).map(a => { const b = document.createElement('button'), act = mix.clipAction(a); b.textContent = FR[a.name] || a.name; $('clips').append(b); return { b, act }; });
   const play = k => { const old = cur; cur = k === old ? null : k; clips.forEach(x => x.b.setAttribute('aria-pressed', x === cur)); if (cur) { cur.act.reset().play(); if (old) cur.act.crossFadeFrom(old.act, .25); } else mix.stopAllAction(); };
   clips.forEach(k => k.b.onclick = () => play(k)); if (clips[0]) play(clips[0]);

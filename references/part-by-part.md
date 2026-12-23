@@ -1,22 +1,24 @@
 # Complex objects: generate part by part
 
+The whole method, from the pictures to the export, is in `reconstruction.md` (the user's own). This file = the details of cutting, generating and assembling.
+
 Status: VALIDATED on one knight, static model only: head swap (2026-12-21), then 5 more generated parts + modelled accessories (2026-12-22). Rigged and walking since 2026-12-22: full story in `case-knight.md`. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.
 
 ## Why
-The image-to-3D model has a fixed detail budget per image,, texture is capped at 512 px per view on this PC, and the texture stage cuts EVERY generation to 40,000 faces. N parts = N budgets. A part that is small in the image gets almost nothing, and higher settings do not fix it. Knight at max settings: body good, but the head (about 1/8 of the image height) had no sculpted eyes or mouth, mismatched painted eyes, skin colour bleeding onto the hair. The texture stage also remeshed 800k vertices down to 26k (about 3.8k for the head).
+The image-to-3D model has a fixed detail budget per image, texture is capped at 512 px per view on this PC, and the texture stage cuts EVERY generation to 40,000 faces. N parts = N budgets. A part that is small in the image gets almost nothing, and higher settings do not fix it. Knight at max settings: body good, but the head (about 1/8 of the image height) had no sculpted eyes or mouth, mismatched painted eyes, skin colour bleeding onto the hair. The texture stage also remeshed 800k vertices down to 26k (about 3.8k for the head).
 
 The same knight's torso, first judged "very good" from a full-body render, was bad in close-up: no quilting in the geometry, belly straps turned into scribbles, buckles melted, dagger missing. A part can be LARGE and still fail because it carries too many details.
 
 The multi-part plan below was run on 2026-12-22 (tunic, breastplate, pauldron, forearm + hand, pouch: 10-15 min of GPU each) and fixed the torso, armour and hands. Pixel thresholds come from agy, unverified.
 
 ## Step 1: detail inventory (before generating anything)
-List every visible detail of the reference image in a table: detail | size in the image (px) | body part | route A/B/C | present in clay? | present in texture? The last two columns are filled after generation, one line at a time, on close-ups. A missing line = defect. This list is what would have caught the missing dagger.
+List every visible detail of the reference image in a table: detail | size in the image (px) | body part | route A/B/C/D | present in clay? | present in texture? The last two columns are filled after generation, one line at a time, on close-ups. A missing line = defect. This list is what would have caught the missing dagger.
 
 ## Step 2: choose a route for each detail
 - **A. Generate as its own part**: organic or sculpted shapes that must be right (face, hand, helmet, breastplate, pauldron, creature head), dense zones, overlapping shells the AI would weld together, moving or removable parts.
 - **B. Model in Blender** (the AI makes these blobby): straps, belts, buckles, rivets, rings, blades, dagger and scabbard, cables, pipes, railings, simple sleeve tubes. Model one, then instance it.
 - **C. Texture / normal map**: flat repeated relief that does not change the silhouette: quilting, stitching, leather grain, scratches, wood grain, panel lines, bricks.
-- **D. Keep from the whole-object generation**: whatever already passes the close-up check. Never regenerate what is good.
+- **D. Keep from the whole-object generation**, when one was made (step 5.1): decided afterwards, only for zones that pass the close-up check. Never regenerate what is good.
 
 ## Step 3: decide the cuts
 Cut when at least one is true:
@@ -26,7 +28,29 @@ Cut when at least one is true:
 - the part moves, rotates or can be removed; a long thin part shrinks everything else in the frame.
 Do NOT cut: a continuous smooth surface with nowhere to hide the joint (bare skin mid-limb, car hood), low-detail filler (plain trousers, flat walls), a simple prop that already works in one piece (the chest).
 Stop cutting when each important part fills its own image with a compact shape (about 1:1 to 2:1), or when Blender or a texture would fix the rest faster than one more generation (about 11-18 min each on this PC).
-Symmetry: generate one side, mirror the other (pauldrons, boots, hands), unless the reference is asymmetric.
+
+### Repeated parts: generate once, copy (the user's order, 2026-12-23)
+Each generation costs one picture of Gemini's small quota and 11-18 min of GPU, and two generations of the same feather never match. So, before generating, group the parts of the list by MODEL, not by place.
+| The parts differ by | Do |
+|---|---|
+| place, angle, size, slight bend | same model, copied: move, turn, scale, bend in Blender |
+| side (left / right) | mirror (`mirror` in `build_knight.py`: it also flips the normals) |
+| pose only (four legs, one lifted) | same model; the rig makes the pose |
+| **details: other shape, pattern, colour zone, damage, ornament** | **new generation**, for that one only |
+- Feathers: one model per TYPE seen in the picture (long wing feather, small cover feather, tail feather: about 3), then rows of copies, shorter towards the root, overlapping like tiles, each turned by a few degrees so that it does not look stamped. Tiny ones (down, small scales) stay in the texture.
+- Animal legs: front and hind legs are usually two models, each one mirrored. An insect often needs one model per pair: compare them in the picture first.
+- Never copy what the reference shows different: a scar, one broken horn, text or a logo (a mirror reverses it).
+- Copies share ONE mesh and one material while you assemble (`o.copy()` without copying `o.data`): correct the model once, all follow. Join them at the export, and count the triangles of ALL copies in the budget.
+- Rig: a copy that moves alone gets its own bone; a row of feathers follows the bone of its wing segment, rigidly.
+- In the list shown to the user: "3 generations, 40 feathers", not "40 parts".
+- **Flat part (feather, leaf, petal, scale, playing card): NO 3D generation. Cut it out of its picture.** Measured on a wing feather: Hunyuan3D gave a square board of 2.2 million faces in 9 min (now refused by `checks.py` at the preview); `feather_atlas.py` gives the exact feather, down and slits included, in 10 s and without the GPU. The mesh is a strip of 20 to 40 triangles, raised along the shaft, bent like the part it replaces, with the picture as texture (alpha clip, double sided).
+
+Proven on a toucan (2026-12-23): 3 pictures of the user -> 169 feathers (94 long, 68 small, 7 tail), 7,101 triangles instead of 9,477. What made it work:
+- The old model already had one loose piece per feather: each gives the place, length, width and bend of the copy. Check for that first (`refeather_toucan.py`); without it, lay the rows by hand.
+- Every second copy is mirrored, so that the slits do not repeat. The grey down of the small feather stays hidden: start the strip above it.
+- One rigid set of weights per feather, taken at its root. The feathers of the hand go on different fingers according to their angle: without that the wing cannot fold, the fan stays open and sticks up.
+- Two pale traps when cutting out: the cream shaft looks like the grey background (separate them by hue, not by brightness), and filling every hole also fills the real slits.
+(Mirroring of solid parts is proven on the knight.)
 Consult agy Neon high on the plan with the reference image, then show the user the part list and the GPU time before launching more than 3 parts.
 
 | Object | Usual cuts | Joints hide in |
@@ -40,7 +64,7 @@ Consult agy Neon high on the plan with the reference image, then show the user t
 Worked example, the knight (about 1 h GPU): head (done), padded tunic without armour or belt, breastplate + gorget, pauldron x1 mirrored, bracer + hand x1 mirrored. Blender: straps, belt, buckles, rivets, dagger, upper sleeves. Normal map: quilting. Kept: trousers and boots; pouches to re-check in close-up.
 
 ## Step 4: make each part's image (agy)
-Ask for a NEW image of the part alone, never a raw crop:
+Part fully visible in the reference: have it RESTORED (`reconstruction.md`, section C), it stays much closer to the original. Part partly covered by something: ask for a NEW image of the part alone, as below. Never a raw crop:
 - same design, colours, style and angle as the reference; part fills 80-90% of a square image; plain background; flat light; no highlights;
 - REMOVE whatever covers it (arms, pauldrons, belt, hair) and draw the hidden surface cleanly; also remove details going to route B, or the AI bakes strap ghosts into the cloth;
 - no cast shadow left behind by removed parts; clean finished openings (collar, armhole, cuff), no torn or faded edge.
@@ -48,9 +72,9 @@ Claude checks every image against the reference before spending GPU time: compar
 Parts can come out of the generator tilted or turned (three-quarter image): measure the main axis (PCA) and straighten before placing.
 
 ## Step 5: generate, assemble, check
-1. The whole object is generated first: it is the reference for scale, position and colour.
-2. Parts at max settings, one at a time on the GPU, core first, then outwards. Check each part (textured AND clay) before starting the next.
-3. Assemble in Blender: align on the old part, cut the old part inside the hiding place, let the new part go slightly inside its neighbour. Keep separate named objects. Accessories sit slightly off the surface.
+1. Scale and position come from the proportions measured on the pictures (table of `reconstruction.md`, section B). A whole-object generation first is only a MANNEQUIN, never the result: make one when no profile picture shows the depth of each part, or when large plain zones (trousers, boots) can be kept from it.
+2. Parts at max settings, one at a time on the GPU, core first, then outwards. Check each part (textured AND clay, five sides: `qa/views.py`) before starting the next.
+3. Assemble in Blender: place each part from the table, or on the same part of the mannequin (then cut that one away inside the hiding place); let the new part go slightly inside its neighbour. Keep separate named objects. Accessories sit slightly off the surface.
 4. Match colours at every joint (`coloring.md`).
 5. Go through the inventory line by line on close-ups: front, both 3/4, back, for EACH zone (head, torso, hands, belt, feet), next to the reference image. Never conclude "good" from a full-body render.
 6. Rig: rigid parts 100% on one bone; blend only soft joints (neck, elbows, waist). Triangle budget = sum of all parts.
@@ -61,6 +85,7 @@ Parts can come out of the generator tilted or turned (three-quarter image): meas
 - `scripts/assemble/split_coat.py -- full.glb split.glb color=<r,g,b of the coat> top=<z just above the hem> [arms=<x of the armhole>]` (Blender), after `attach_head.py`: cuts a one-piece body into Coat, Legs, Arm_L, Arm_R by the COLOUR of the cloth, rebuilds what was hidden (top of the trousers, round shoulders, skin inside the armholes) and repaints stray skin spots. Look at every part alone before rigging.
 - `scripts/assemble/swap_head.py -- body.glb head.glb out.glb` (Blender), older, knight only. SCALE, CHIN, nose heights and radii are MEASURED FOR THE KNIGHT: re-measure on close-ups for another character.
 - `scripts/assemble/build_knight.py -- <compare_dir> out.glb` (Blender): full example with 5 generated parts. REUSE its helpers: `strap`, `ring` (belt that follows the body), `buckle`, `rivet`, `prism` (dagger), `mirror`, `tint`, `cut`. All positions are measured for the knight. It is a script, so a fix = edit one number and rerun in seconds.
+- `scripts/qa/views.py -- part.glb sheet.png ref1.png [ref2.png ...]` (Blender, 4 s): five sides in colour and clay under the reference pictures, in one image.
 - `scripts/qa/closeup.py -- model.glb out_prefix tex|clay [angle offset] [full]` (Blender, CPU): 3 views; offset 180 = back; last argument `z,size` = any zone as fractions of the height (torso `0.7,0.38`).
 
 ## Mistakes made on the knight (do not repeat)

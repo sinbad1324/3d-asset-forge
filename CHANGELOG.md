@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.4.0 (2026-12-23)
+UniRig installé, testé sur 12 modèles et intégré là où il apporte vraiment quelque chose. La méthode de reconstruction de l'utilisateur devient la référence du skill.
+- **Méthode en 16 étapes** (`references/reconstruction.md`) : analyse des vues, découpage, image de chaque partie restaurée par Gemini, génération, contrôle de chaque pièce, assemblage, rig, animation. Adaptée sur deux points aux limites réelles des outils : Kimodo ne connaît que les mouvements humains, UniRig ne rigge pas seul un humanoïde.
+- **Images restaurées** : demande testée sur la main du combattant (200 px dans l'image), contours fidèles à 0,5 % près.
+- **Pièces répétées** (plumes, pattes, pointes, roues) : une seule génération, puis des copies ; nouvelle génération seulement si les détails changent. Règle de l'utilisateur.
+- `views.py` : une planche avec face, trois quarts, profil, dos et dessus, en couleur et en argile, sous les images de référence.
+- **Animaux** : squelette et poids automatiques (`scripts/unirig/rig.sh`), puis `walk_any.py` fait marcher une créature de 2 à 8 pattes sans profil, dès que chaque patte a ses os. Validé sur girafe, léopard, dragon, mante, araignée, toucan, et sur nos fourmi et mante en pièces rigides ; pieds plantés, boucle propre. À quatre pattes, l'ordre des pas est celui des vrais animaux ; une queue au sol est reconnue et ne s'enfonce pas.
+- **Humanoïdes** : UniRig place les articulations des bras (`unirig_joints.py`), nos règles gardent le reste. Plus besoin de corriger les bras à la main : mains dans le corps 3,5 % avec notre estimation seule, 0 % avec UniRig.
+- **Refusé après test** : poids d'UniRig sur les humanoïdes (visage étiré à 45 %, armure qui fond), insectes (pattes sans os), personnages en blocs, plaques d'un robot (articulations bonnes, plaques froissées). Réglage « max » : aucun gain régulier ni visible.
+- `install.sh` : version, paquets et poids figés, sommes de contrôle, reprise après coupure. Testé dans un dossier neuf : exactement le même squelette.
+- `rig_check.py` (images de n'importe quel squelette) et `check_creature_walk.py` (réussi ou raté : sol, glissement, patte restée en l'air, boucle, étirement).
+- **Refusés au lieu de donner un mauvais résultat** : patte en double dans le squelette, nombre de pattes faux ou absent, créature orientée de travers, bras trouvés loin de la base. Trouvé grâce à une revue sévère de Gemini Carbon et à trois sujets nouveaux.
+- **Images de Gemini : montrées à l'utilisateur, qui juge avant toute génération 3D.**
+- **Juge noté**, d'après `dream-loop` : une note sur 10 avant et après une retouche, et une règle d'arrêt. Fiabilité mesurée sur un seul personnage (6 notes) : bon ordre à chaque fois, moins d'un point d'écart = du bruit.
+- **Pattes d'animaux** (défaut vu par l'utilisateur) : genoux et coudes se plient seulement d'avant en arrière. Écart sur le côté : léopard 13,3 % de la hauteur avant, 0,9 % maintenant ; dragon 13,7 puis 0,4 % ; toucan 13,2 puis 0,3 %. Le contrôle refuse maintenant ce défaut. Les pattes d'une même paire se croisent toujours.
+- **Plumes** : `feather_atlas.py` découpe une pièce plate dans son image (10 s, sans carte graphique). Hunyuan3D donnait une planche de 2,2 millions de faces : ce résultat est maintenant détecté dès l'aperçu. Exemple complet sur un toucan : 169 plumes à partir de 3 images, ailes repliées à la marche, et un vol.
+- Page téléphone : n'importe quelle taille de modèle, cadrage selon la largeur, modèle sans texture en argile, bouton « Vol ».
+- **Règle 2 de `SKILL.md`** : les 10 leçons de l'utilisateur, à cocher avec une preuve avant de lui montrer quoi que ce soit (image originale à côté du modèle, tête à part pour tout ce qui a un visage, jamais de modèle blanc, lumière neutre dans l'image, marche vue de face...).
+- `smoke_test.py` : 22 tests, en 1 minute environ au lieu de 2.
+
+### Limites connues
+- `walk_any.py` : marche neutre seulement ; ni course, ni attaque. Le vol et les ailes repliées sont un exemple écrit pour le toucan : les noms d'os sont à adapter pour un autre oiseau. Le contrôle ne voit pas un à-coup au moment où le pied quitte le sol.
+- Restauration d'image essayée sur une seule image : le quota d'images de Gemini s'est épuisé (90 h).
+- UniRig testé sur trois quadrupèdes, un oiseau et un robot, qui viennent des exemples de UniRig et de Hunyuan3D. Jamais essayé : ailes de dragon, serpent, poisson. Aucun os dans la mâchoire du dragon.
+- Léopard : léger pli de peau en haut de l'épaule quand la patte avant est levée.
+- Une créature orientée exactement à l'envers n'est pas détectée : regarder les images.
+- Accroupi très bas, le pan avant de la tunique reste raide (inchangé depuis la v1.3.0).
+- Dernière revue de Gemini pas encore obtenue (quota épuisé) : ses points iront dans une version suivante.
+- Rien de tout cela n'a été importé dans Roblox Studio.
+
 ## v1.3.0 (2026-12-22)
 Les limites de la v1.2.0 sont corrigées, et tout le skill se teste en une commande.
 - **Manches** : bras levés, 13,2 % d'arêtes étirées avant, 2,9 % maintenant ; haut de manche fermé.

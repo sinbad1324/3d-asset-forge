@@ -2,7 +2,7 @@
 import bpy, sys, math, mathutils
 src, dst = sys.argv[sys.argv.index('--') + 1:][:2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=src)
+bpy.ops.import_scene.gltf(filepath=src, disable_bone_shape=True)
 objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
 pts = [o.matrix_world @ mathutils.Vector(c) for o in objs for c in o.bound_box]
 lo = mathutils.Vector([min(p[i] for p in pts) for i in range(3)]); hi = mathutils.Vector([max(p[i] for p in pts) for i in range(3)])
@@ -17,6 +17,7 @@ sc.render.film_transparent = False
 w = bpy.data.worlds.new('w'); sc.world = w; w.color = (0.9, 0.9, 0.92)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 d = size * 1.6
+cam.data.clip_start, cam.data.clip_end = d*.01, d*10      # else a model under 3 cm renders blank
 cam.location = ctr + mathutils.Vector((d * 0.75, -d * 0.95, d * 0.75))
 cam.rotation_euler = (ctr - cam.location).to_track_quat('-Z', 'Y').to_euler()
 for loc, e in [((1, -1, 2), 4), ((-2, 1, 1), 2)]:

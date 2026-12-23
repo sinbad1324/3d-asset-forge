@@ -1,11 +1,11 @@
 ---
 name: 3d-asset-forge
-description: General pipeline to turn any request (text, photo, sketch, existing mesh) into a game-ready 3D asset on the user's own PC: rigid objects, mechanical props, creatures, insects, humanoids. Claude orchestrates and does the mesh/rig/animation work; Gemini (agy Neon) designs, critiques at EVERY checkpoint (mandatory), and TAKES OVER the rigging when Claude struggles; local Hunyuan3D 2.1 generates PART BY PART at max settings and Claude assembles the parts; local Kimodo animates humanoids only. Use for any "génère-moi ça en 3D", "rig-le", "anime-le", "colorie/recolore le modèle", "parts glued together", stretched skin weights, or a rig/colour that must be verified before showing it. Roblox export is optional.
+description: General pipeline to turn any request (text, photo, sketch, existing mesh) into a game-ready 3D asset on the user's own PC: rigid objects, mechanical props, creatures, insects, humanoids. Claude orchestrates and does the mesh/rig/animation work; Gemini (agy Neon) designs, critiques at EVERY checkpoint (mandatory), and TAKES OVER the rigging when Claude struggles; local Hunyuan3D 2.1 generates PART BY PART at max settings and Claude assembles the parts; local UniRig finds the skeleton of animals and the arms of humanoids; local Kimodo animates humanoids only. Use for any "génère-moi ça en 3D", "rig-le", "anime-le", "colorie/recolore le modèle", "parts glued together", stretched skin weights, or a rig/colour that must be verified before showing it. Roblox export is optional.
 ---
 
 # 3d-asset-forge
 
-Replaces `creature-3d-pipeline` and `insect-rigging-pipeline`. Every script used by the routes is run by `scripts/smoke_test.py` (see "Pre-flight"). **Humanoid job: read `references/case-knight.md` first.**
+Replaces `creature-3d-pipeline` and `insect-rigging-pipeline`. Every script used by the routes is run by `scripts/smoke_test.py` (see "Pre-flight"), except the ones that need the GPU. **Humanoid job: read `references/case-knight.md` first.**
 
 ## RULE 1: ask agy for its opinion, all the time
 The user asked for this more than once, because Claude keeps working alone. **At every checkpoint, send agy the pictures and numbers and ask what is wrong, BEFORE going on.** Asking agy for an image does not count as asking for an opinion.
@@ -15,6 +15,21 @@ The user asked for this more than once, because Claude keeps working alone. **At
 - The final report lists each call: checkpoint, advice, what was done. An empty list = the job is not finished.
 Table of checkpoints and ready-to-copy prompt: `references/ask-agy.md`.
 
+## RULE 2: what the user taught, to tick BEFORE showing them anything
+Each line was learned because the USER saw the problem first. Make one todo per line that applies; a line without its proof is not done.
+| # | Rule | Proof |
+|---|---|---|
+| 1 | **The original picture is next to the model.** Say what is NOT faithful without being asked: eyes, teeth, number of horns or fingers, colours, scales, claws | `qa/views.py` sheet with the picture, looked at line by line |
+| 2 | **The head is made apart for everything that has a face**, animals and dragons included. In one block the leopard lost its eyes, the dragon its eye, teeth and one horn | a close-up of the face, textured and clay |
+| 3 | **Never show a white model**: it is coloured first, unless they asked for the shape only | the textured render |
+| 4 | **Light painted in the picture becomes paint on the model** (blue reflections gave a blue dragon). The picture must have flat neutral light, no coloured reflection | the picture, checked before generating; colours compared after |
+| 5 | **A part that repeats is made once, then copied**; other details = a new one | the parts list with the number of copies |
+| 6 | **A flat part is cut out of its picture**, not generated (feather, leaf, petal) | `feather_atlas.py` |
+| 7 | **An animal's legs fold forward and back only**; a bird that walks has its wings folded | pictures of the walk from the FRONT and from the side, `check_creature_walk.py` PASS |
+| 8 | **They judge every Gemini picture before any 3D.** Quota gone: give them prompts ready to copy, they make the pictures themselves; a picture they send for that is accepted | their yes, or their own picture |
+| 9 | **They are on their phone**: one private page, updated at the SAME link, tested at phone size; say what changed and what is still bad | the link |
+| 10 | **A defect they report becomes an automatic check** that refuses the old version, and a line in `references/` | the new test in `smoke_test.py` |
+
 ## Roles
 | Who | Does |
 |---|---|
@@ -22,16 +37,17 @@ Table of checkpoints and ready-to-copy prompt: `references/ask-agy.md`.
 | **agy Neon** | Designer (reference images, textures, palette), **critic at EVERY checkpoint**, rigging/colouring rescuer. Never decides alone. |
 | **agy-lead (Carbon high)** | Plan and final review of big jobs (3+ phases or 5+ files touched); diagnosis when the rescue also fails. |
 | **Hunyuan3D 2.1** | THE generator (chosen by the user over TRELLIS.2). Image to textured mesh, one part at a time; P3-SAM segmentation. `references/hunyuan3d.md`. |
+| **UniRig** | Automatic skeleton: whole rig for animals, arm joints only for humanoids, never for insects or blocky characters. `references/unirig.md`. |
 | **Kimodo** | Text to motion, HUMANOIDS ONLY. |
 | **Codex** | Mechanical chunks only (renames, format conversions); one read-only pass on a new script. Optional. |
 
 The chef is **Claude Opus 5.6**: run this skill from an Opus 5.6 session (`/model`), not Opus 5.5 or Sonnet.
 
-GPU: Hunyuan3D and Kimodo NEVER run at the same time (16 GB). Check `nvidia-smi` before either.
+GPU: Hunyuan3D, UniRig and Kimodo NEVER run at the same time (16 GB). Check `nvidia-smi` before each: another session may be using the card.
 
 ## Calling agy (exact)
 Models: `gemini-4-neon-medium` (default critique), `gemini-4-neon-high` (rig, QA, colour, rescue), `gemini-4-carbon-high` (lead/diagnosis), `gemini-4-neon-low` (images).
-Command (via the `agy-rescue` / `agy-lead` agents): `agy -p "<prompt>" --model <model> --output-format text [--add-dir <staging>]`. Measured: images 1.5-3 min; allow up to 15 min for long critiques. Run in the background; `--print-timeout` needs a unit and defaults to 0 (wait): omit it or give `900s`+. `--continue` only to resume the same conversation.
+Command (via the `agy-rescue` / `agy-lead` agents): `agy -p "<prompt>" --model <model> --output-format text [--add-dir <staging>]`. Measured: images 1.5-3 min; long critiques up to 15 min, a whole version of this skill up to 30 min (Carbon). Scripts: two small files per call (six at once timed out). Run in the background; `--print-timeout` needs a unit and defaults to 0 (wait): omit it or give `900s`+. `--continue` only to resume the same conversation.
 **agy cannot write files without `--dangerously-skip-permissions`, which is forbidden here (except image saving).** So agy returns code/patches as text; Claude saves them, runs them, and runs the QA gate. Only if the user explicitly allows unattended writing may agy write, and only inside a dedicated work folder.
 **Privacy:** copy renders/files to a staging folder (`C:\Users\Public\3d_staging\<job>`), refer to them by relative path, never send paths containing the user's name, email or account.
 Give each agy call a fresh context: the critic must not be the same session that made the images.
@@ -46,23 +62,26 @@ An "attempt" = one fix followed by a re-run of the QA gate or re-render.
 - agy fails twice: `agy-lead` diagnoses, Claude applies, and tell the user plainly.
 
 ## Phases
-Entry points: text only = 0; user photo = 0 then 2 (skip agy image creation but still check it); existing mesh = 3; already rigged = 5 or 6.
+**Pictures given by the user, one or several: follow `references/reconstruction.md`, the user's own method in 16 steps** (analysis, cutting, pictures restored by Gemini, generation, check of every part, assembly, rig, animation). It goes through the phases below.
+Entry points: text only = 0; user photo = 0 then 1 (each part's picture is restored, not reinvented); existing mesh = 3; already rigged = 5 or 6.
 0. **Brief**: object class, route (`references/routes.md`), target engine, triangle budget, clips needed, licence limits (Hunyuan: no rights in EU/UK/South Korea, commercial under 1M monthly users; Kimodo: NVIDIA + Llama 3 terms).
-1. **Design** (agy): multi-view references (face, profile, back, top), palette. Claude checks them.
-2. **Generate** (Hunyuan3D, read `references/hunyuan3d.md` first; `scripts/generate/generate.py`). **Default = part by part, then Claude assembles in Blender**; one piece only for simple compact props (humanoid: head ALWAYS separate; torso, armour, hands when they carry many details). BEFORE generating: detail inventory, then a route per detail (own part / Blender / texture / keep) and a cutting plan reviewed by agy: `references/part-by-part.md`. Check close-ups of small details, textured and clay, before going on.
+1. **Design** (agy): multi-view references (face, profile, back, top), palette. Claude checks them, then **SHOWS EVERY IMAGE TO THE USER AND WAITS FOR THEIR VERDICT** (`SendUserFile`, they are often on their phone). No 3D generation from an image they have not accepted; a refused image is redone and shown again.
+2. **Generate** (Hunyuan3D, read `references/hunyuan3d.md` first; `scripts/generate/generate.py`). **Default = part by part, then Claude assembles in Blender**; one piece only for simple compact props (head ALWAYS separate, humanoid or animal; torso, armour, hands when they carry many details). BEFORE generating: detail inventory, then a route per detail (own part / Blender / texture / keep) and a cutting plan reviewed by agy: `references/part-by-part.md`. Check each part from five sides (`qa/views.py`), then close-ups of small details, textured and clay, before going on. No assembly while an essential part has an important error.
 3. **Analyse**: normalise the mesh (centre, ground at Z=0, correct axes and scale, apply transforms), `blender-asset-qa` check, P3-SAM split if parts must be separate (runs on the grey `*_shape.glb`; `p3sam_transfer.py` carries labels to the textured mesh: verify UVs and PBR maps survive).
-4. **Rig + joints**: `references/rigging.md`. Load `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`. **Run the rig QA gate here (before colour and animation).**
+4. **Rig + joints**: `references/rigging.md`; animals and arms of humanoids: `references/unirig.md`. Load `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`. **Run the rig QA gate here (before colour and animation).**
 5. **Colour**: `references/coloring.md`. Load `atlas-3d-texturing`.
-6. **Animate**: non-humanoid = procedural (analytic IK, gait, springs; `blender-animation`). Humanoid = Kimodo then `rig_humanoid.py`, several clips in one file (`references/humanoid-kimodo.md`); joint limits are not applied there, so check the poses.
-7. **Final QA gate** (mandatory): numbers + contact sheet Claude LOOKS at, both sides, back and close-up. Humanoid: `stretch_test.py` (with `chin=`), `check_walk.py`, `anim_shots.py` with animated face close-ups. Insects: `scripts/qa/qa_gate.py` and `scripts/viewer/test_limits.mjs`. Smoke-test the viewer. Nothing shown to the user before it passes.
+6. **Animate**: non-humanoid = procedural (analytic IK, gait, springs; `blender-animation`); a neutral walk for any creature with legs: `anim/walk_any.py`. Humanoid = Kimodo then `rig_humanoid.py`, several clips in one file (`references/humanoid-kimodo.md`); joint limits are not applied there, so check the poses.
+7. **Final QA gate** (mandatory): numbers + contact sheet Claude LOOKS at, both sides, back and close-up. Humanoid: `stretch_test.py` (with `chin=`), `check_walk.py`, `anim_shots.py` with animated face close-ups. Insects: `scripts/qa/qa_gate.py` and `scripts/viewer/test_limits.mjs`. Other creatures: `check_creature_walk.py`. Scored judge (`references/ask-agy.md`): once on a model assembled from parts, before and after on a model redone after a refusal. Smoke-test the viewer. Nothing shown to the user before it passes.
 8. **Deliver**: the user often follows from their phone: `viewer/pack_viewer.py light.glb index.html` = one page with the model inside, sent as a PRIVATE artifact, tested ALONE in an empty folder with `phone_shot.mjs`, plus a GIF. Before updating a page, look at who can see it: if the user made it public, ask first. On the PC: offline viewer. List the files with full paths.
 9. **Roblox export: OPTIONAL**, only when asked (`references/roblox-export.md`).
 
 ## Pre-flight (first use of this skill)
-`python scripts/smoke_test.py <empty work dir> [test name ...]`: 15 checks in parallel, about 1 min, CPU only, works on copies. Run it at the first use, after ANY script or profile change, and before a release. Three of them must REFUSE a bad model (stretched ant, skirt through the legs, floor disc): a test that never fails proves nothing. Tools: Blender `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; Hunyuan3D `~/Documents/hunyuan3d` (venv `.venv\Scripts\python.exe`, use `-I` for scripts reading downloaded data); Kimodo `~/Documents/kimodo` (PowerShell, `VULKAN_SDK=C:\VulkanSDK\1.4.370.0`); `.sh` scripts run in Git Bash. If a listed Roblox/Blender skill is missing, say so and use `references/` alone.
+`python scripts/smoke_test.py <empty work dir> [test name ...]`: 22 checks in parallel, about 1 min on 32 threads (2 min on a small PC), CPU only, works on copies. Run it at the first use, after ANY script or profile change, and before a release. Five of them must REFUSE something bad (stretched ant, skirt through the legs, floor disc and flat board, giraffe taken for a humanoid, nine bad walks): a test that never fails proves nothing. Tools: Blender `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; Hunyuan3D `~/Documents/hunyuan3d` (venv `.venv\Scripts\python.exe`, use `-I` for scripts reading downloaded data); UniRig `~/Documents/unirig` (or `UNIRIG_DIR`; `scripts/unirig/install.sh`, 10 GB, ask first); Kimodo `~/Documents/kimodo` (PowerShell, `VULKAN_SDK=C:\VulkanSDK\1.4.370.0`); `.sh` scripts run in Git Bash. If a listed Roblox/Blender skill is missing, say so and use `references/` alone.
 
 ## Hard rules
+- **No 3D before the user has judged the image.** Every picture made by Gemini goes to them first, and only their yes starts the generation (their order, 2026-12-22).
 - Complex objects are generated part by part and assembled by Claude. Never judge a model from a full view: close-ups, textured and clay, against the reference.
+- **A part that repeats is generated ONCE, then copied** (feathers, legs, scales, spikes, teeth, wheels...). Only a part whose DETAILS differ gets a new generation (the user's order, 2026-12-23, "very important"): `references/part-by-part.md`, "Repeated parts".
 - Never claim a rig or colour works without verifying it yourself; "looks good" from any model (Gemini included) is not verification. Report real numbers and what is unverified.
 - Blender exits with code 0 even when a script crashes: always pass `--python-exit-code 1` BEFORE `--python`, and read the file back.
 - Never widen a test limit to make a result pass: fix the model, or show the user the number and why the limit moved.
@@ -72,5 +91,5 @@ Entry points: text only = 0; user photo = 0 then 2 (skip agy image creation but 
 - Ask before downloads, accounts, spending credits.
 
 ## Files
-`references/`: ask-agy, case-knight, routes, hunyuan3d, part-by-part, rigging, coloring, gpu-settings, humanoid-kimodo, roblox-export. `scripts/`: generate, assemble, rig, anim, qa, color, export, viewer. `profiles/`: ant, mantis, dragonfly, chevalier_humanoid (many parts, armour, skirt), combattant_humanoid (body in one piece + separate head).
-Main scripts: `smoke_test.py` (checks everything), `generate/generate.py` (image to part), `color/bake_normal.py` (relief lost by the 40k cut), `assemble/attach_head.py` (separate head on a one-piece body), `assemble/split_coat.py` (coat, trousers and bare arms cut apart: do it BEFORE touching any weight), `assemble/build_knight.py` (example with reusable helpers), `export/lighten.py` (triangle and texture budget), `rig/find_joints.py` (first guess of the joints), `rig/rig_humanoid.py` (rig, skirt, armour, Kimodo clips), `export/roblox_character.py` (one mesh, one atlas, FBX per clip), `qa/closeup.py` (static close-ups), `qa/anim_shots.py` (animated, can follow a bone), `qa/stretch_test.py` (skin stretch, thighs through the skirt, hands inside the body, all clips + hard poses), `qa/check_walk.py` (feet, loop), `viewer/pack_viewer.py` (page + model in one file) + `viewer/phone_shot.mjs`. Each one has its usage in its first lines.
+`references/`: reconstruction (the user's method, start here with pictures), ask-agy, case-knight, routes, hunyuan3d, part-by-part, rigging, coloring, gpu-settings, humanoid-kimodo, unirig, roblox-export. `scripts/`: generate, assemble, rig, unirig, anim, qa, color, export, viewer. `profiles/`: ant, mantis, dragonfly, chevalier_humanoid (many parts, armour, skirt), combattant_humanoid (body in one piece + separate head).
+Main scripts: `smoke_test.py` (checks everything), `generate/generate.py` (image to part), `color/bake_normal.py` (relief lost by the 40k cut), `assemble/attach_head.py` (separate head on a one-piece body), `assemble/split_coat.py` (coat, trousers and bare arms cut apart: do it BEFORE touching any weight), `assemble/feather_atlas.py` (flat parts cut out of their pictures) + `assemble/refeather_toucan.py` and `anim/fly_toucan.py` (examples: rows of feathers, folded wings, flight), `assemble/build_knight.py` (example with reusable helpers), `export/lighten.py` (triangle and texture budget), `rig/find_joints.py` (first guess of the joints), `unirig/rig.sh` (automatic skeleton) + `rig/unirig_joints.py` (its arms into our profile), `anim/walk_any.py` (walk of any creature with legs) + `qa/check_creature_walk.py`, `qa/rig_check.py` (pictures of an unknown skeleton), `rig/rig_humanoid.py` (rig, skirt, armour, Kimodo clips), `export/roblox_character.py` (one mesh, one atlas, FBX per clip), `qa/views.py` (five sides next to the reference), `qa/closeup.py` (static close-ups), `qa/anim_shots.py` (animated, can follow a bone), `qa/stretch_test.py` (skin stretch, thighs through the skirt, hands inside the body, all clips + hard poses), `qa/check_walk.py` (feet, loop), `viewer/pack_viewer.py` (page + model in one file) + `viewer/phone_shot.mjs`. Each one has its usage in its first lines.
