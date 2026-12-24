@@ -1,0 +1,13 @@
+{
+ "_": "Animal in one body, detailed head apart: references/animal.md. Units: height of the generated model = 1, ground at 0, looks at +X after 'front' (degrees, Blender axes: -90 = looks at -Y).",
+ "front": -90,
+ "scale_by_height": [[0, 0.1, 0.3, 1], [0.011, 0.013, 0.021, 0.021]],
+ "scale_by_length": [[-0.75, -0.25, 0.25, 0.45], [0.62, 1, 1, 0.72]],
+ "leg": {"x_min": -0.2, "y_min": 0.055},
+ "foot": {"x_min": -0.05, "y_min": 0.03, "top": 0.1, "toe_from_ankle": 0.105},
+ "claws": 16,
+ "claw": {"length": 0.07, "radius": 0.015, "color": [0.60, 0.47, 0.30]},
+ "neck": {"raise": 0.10, "forward": 0.03, "z": [0.50, 0.74], "x": [0.44, 0.53]},
+ "cut": {"at": [0.625, 0, 0.90], "normal": [0.72, 0, 0.69], "top": 0.852},
+ "head": {"size": 0.160, "pitch": 14, "at": [0.620, 0, 0.882], "neck_in_head": [-0.55, 0, -0.22]}
+}

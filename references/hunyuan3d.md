@@ -9,6 +9,8 @@ Each generation has a fixed budget, whatever the settings:
 - **the texture stage cuts the mesh to 40,000 faces** (`mesh_simplify_trimesh`, target_count=40000), even if the shape had 1.8 M.
 So a complex object in one piece shares one budget, and N parts get N budgets. More steps or octree do not replace cutting. Plan the cuts with `part-by-part.md`, generate each part, then Claude assembles them in Blender.
 
+**Exception: an animal with continuous skin.** Body, neck, legs and tail in ONE generation, only the head apart: `animal.md`.
+
 ## Command
 `python scripts/generate/generate.py <image> <out_dir> <name> [--seed N] [--shape-only]`, in the background, ONE at a time.
 Max settings that fit: shape 100 steps, octree 768, chunks 4000; texture 6 views @512. Per part: shape 470-650 s, texture 200-440 s, peak 15.3-15.9 GB (card full). It refuses to start if the GPU is busy and stops a run that hangs.
@@ -32,6 +34,14 @@ On the ant, octree 768 looked the same as 512 in a full view: when speed matters
 - Finished openings (collar, cuff), nothing cropped.
 - Images accepted by the user (RULE 2, line 8), from FLUX 3 and Z-Image (`images.md`) or agy (`gemini-4-neon-medium`), always redrawn from the same reference. Claude LOOKS at each one before spending GPU time.
 
+## One picture per part: the hidden side is guessed
+The generator gets ONE picture. What the picture does not show (back, far side, underside, thickness) is **invented** from the thousands of objects it was trained on; the colours of these sides too. The author asked exactly this ("comment il sait à quoi il ressemble en arrière ?"): tell the user before they ask, and name the invented sides of THEIR object. How to keep it under control:
+1. **Cut into parts**: a horn alone hides far less than a whole dragon.
+2. **Slight three-quarter picture**, two sides visible at once. **Never a pure profile**: without any sign of thickness, the spike of the dragon came back as a row of SEVEN identical spikes (2026-12-24). All seven were clean, so one was kept and copied; for a part that is not repeated, draw the picture again in three-quarter view. The same day the hind leg, almost in profile and cut at the thigh, came back as TWO mirrored legs joined by their thighs: each half was a good leg, so one was cut out, its hip closed and its thigh turned upright. **Look at the six sides before throwing a surprise away.**
+   - A limb seen from the front comes back with a guessed depth: the forearm of the dragon leaned 41 degrees forward. Straighten it at the joint with a soft bend (weights that fade over 10 % of the length), the foot turned back by as much, instead of generating again.
+3. **Look at six sides of every part, back and underside included**, then correct in Blender: the back of the dragon's head was dark blue, it was painted brown.
+4. The user has a photo of the back: it decides, not the guess. None: say what was invented and let them judge.
+
 ## Good at / bad at
 | Good in one piece | Bad: own part, Blender or texture |
 |---|---|
@@ -52,6 +62,6 @@ On a whole body the generator sometimes adds a disc under the feet: it fills the
 4. Parts drawn in three-quarter view come out turned or tilted: straighten them (PCA) before placing. Models come out facing -Y in Blender, about 2 units high whatever the object: rescale each part on the whole-object reference.
 5. Total faces = 40k per part: always decimate for a game. `scripts/export/lighten.py` (Blender Decimate) takes the knight from 379k to 60k triangles; it sews the UV seams first, otherwise cracks appear.
 
-Memory of the PC: about 51 GB reserved during the whole shape at max settings (measured 2026-12-23, 22 GB really used). With Roblox Studio and a browser open, a 64 GB PC falls to 6.5 GB of reserve: Claude Code then stops background commands when the session is idle. `scripts/doctor.py` shows what is free; close the big programs first, or stay with the job until it ends.
+Memory of the PC: about 51 GB reserved during the shape at max settings until 2026-12-24, when a run with Roblox Studio open fell to 0.1 GB of reserve and had to be stopped. The cause was the grid of points of the fine step: three grids and their stack, 11 GB at once. `shape_max.py` now builds the same points (compared, identical) in 2.7 GB and reads the weights from the disk: about 40 GB reserved, 8 GB left at the worst moment of three parts, with Studio and a few renders next to it. Run nothing else that is heavy next to it. When the reserve is low, Claude Code stops background commands when the session is idle. `scripts/doctor.py` shows what is free; close the big programs first, or stay with the job until it ends.
 
 Licence: no rights in the EU, UK or South Korea; commercial use under 1M monthly users. Remind the user before publishing or selling.

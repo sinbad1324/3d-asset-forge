@@ -1,7 +1,7 @@
 # Installation, for an AI that installs it for someone
 
 Do the steps in order. From step 3 on, run `python scripts/doctor.py` after each one and go on only when the line of that step says OK. Steps 4 to 9 are optional: install the ones the user needs, the others stay "absent", which is normal. **Ask the user before each download**, with its size. Never type a password or accept a licence for them.
-Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. Nothing is known about Linux, macOS, AMD cards or less memory. **Hunyuan3D reserves about 51 GB of memory** (card not included) while it makes a shape: with less than 64 GB, a large page file is needed, and big programs must be closed.
+Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. Nothing is known about Linux, macOS, AMD cards or less memory. **Hunyuan3D reserves about 40 GB of memory** (card not included; 51 GB up to v1.6.0) while it makes a shape: with less than 64 GB, a large page file is needed, and big programs must be closed.
 
 | Step | What | Size | Needed for |
 |---|---|---|---|

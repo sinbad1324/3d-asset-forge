@@ -39,8 +39,8 @@ Cut only for quality, control, assembly, rig or movement. Each part is one logic
 |---|---|---|
 | Simple and rigid | stone, ball, bottle, cup, box, simple chair, static weapon, decoration | one piece, no rig, no animation |
 | Simple, with independent elements | apple (body, stem, leaf), flower (petals, centre, stem, leaves), sword (blade, guard, grip, pommel), car (body, wheels, windows, mirrors, ornaments) | try one piece first; separate what comes out badly or must move (wheels only if they turn) |
-| Complex | robot (head, torso, arms, forearms, hands, pelvis, thighs, legs, feet, armour, accessories), dragon (body, head, jaw, neck, wings, front and hind legs, tail, horns), fantasy armour (helmet, breastplate, shoulders, forearms, gloves, belt, greaves, boots) | several parts |
-| Animal, bird | head (eyes, teeth, jaw if it opens), body with legs and tail, repeated claws, spikes or feathers | head always apart, one claw, one spike or one feather of each type, copied; the rest in one piece |
+| Complex | robot (head, torso, arms, forearms, hands, pelvis, thighs, legs, feet, armour, accessories), fantasy armour (helmet, breastplate, shoulders, forearms, gloves, belt, greaves, boots) | several parts |
+| Animal, bird, dragon | head (eyes, teeth, jaw if it opens), body with legs and tail, repeated claws, spikes or feathers | **`animal.md`**: head always apart, legs and tail NEVER cut off (seven parts gave a puzzle, refused), one claw, one spike or one feather of each type, copied; the rest in one piece |
 | Detailed humanoid | trunk, pelvis, neck, head; each arm: shoulder, upper arm, forearm, hand, fingers if needed; each leg: thigh, knee if needed, lower leg, foot; hair, beard, helmet, cape, clothes, armour, belt, weapons, accessories | never in one piece by default. Head always apart; hands, clothes and accessories apart when they need detail |
 
 - **(fact)** These lists are candidates, not orders. Cut where the joint can hide: collar, cuff, belt, edge of armour, glove, wrapping, boot. Not across bare skin or one piece of cloth: that seam opens as soon as the limb bends.

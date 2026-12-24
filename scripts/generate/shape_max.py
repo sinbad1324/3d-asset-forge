@@ -6,6 +6,12 @@ from PIL import Image
 from hy3dshape.rembg import BackgroundRemover
 from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline
 from checks import floor_disc
+import hy3dshape.models.autoencoders.volume_decoders as vd
+def grid(bbox_min, bbox_max, octree_resolution, indexing='ij'):      # the same points as the original, which took 11 GB of memory at 768 (three grids, their stack, 32 bits); here 2.7
+    n = int(octree_resolution)+1; xyz = np.empty((n, n, n, 3), np.float16)
+    for i, shape in enumerate(((n, 1, 1), (1, n, 1), (1, 1, n))): xyz[..., i] = np.linspace(bbox_min[i], bbox_max[i], n, dtype=np.float32).reshape(shape)
+    return xyz, [n]*3, bbox_max-bbox_min
+vd.generate_dense_grid_points = grid; load = torch.load; torch.load = lambda *a, **k: load(*a, **dict(k, mmap=True))      # the 7 GB of weights are read from the disk, not copied in memory first
 img, out = sys.argv[1], sys.argv[2]; seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1234
 t = time.time()
 image = BackgroundRemover()(Image.open(img).convert("RGB"))

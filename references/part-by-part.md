@@ -1,5 +1,7 @@
 # Complex objects: generate part by part
 
+**Animal with continuous skin: do not cut legs or tail.** See `animal.md`.
+
 The whole method, from the pictures to the export, is in `reconstruction.md` (the user's own). This file = the details of cutting, generating and assembling.
 
 Status: VALIDATED on one knight, static model only: head swap (2026-12-21), then 5 more generated parts + modelled accessories (2026-12-22). Rigged and walking since 2026-12-22: full story in `case-knight.md`. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.

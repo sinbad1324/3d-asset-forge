@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.7.0 (2026-12-24)
+Les animaux se font en un seul corps, avec leurs détails ajoutés partout à la fois.
+- **Un animal se fait en un seul corps, la tête à part.** Guide complet : `references/animal.md` (méthode, réglages, erreurs, ce qui reste à améliorer). Un dragon en sept pièces, belles une par une, donnait un puzzle ; le même en un corps a été validé 7/10 par l'auteur.
+- `scripts/color/animal_skin.py` : écailles en relief, une seule palette et place des griffes sur tout l'animal à la fois, environ 15 s. `scripts/assemble/animal_build.py` : cou, tête à part, griffes. Exemple de réglages : `profiles/dragon_animal.json`.
+- Images : comment enlever une lumière colorée et proposer plusieurs versions d'un seul détail.
+- Nouveau test `animal` : refuse un modèle sans couleurs, un mauvais nombre de griffes, un animal tourné du mauvais côté et une coupe du cou au mauvais endroit.
+- **Mémoire** : la forme réserve environ 40 Go au lieu de 51. `shape_max.py` construit la même grille de points en 2,7 Go au lieu de 11 (points comparés, identiques). Avant, un calcul avec Roblox Studio ouvert descendait à 0,1 Go de réserve. Trois pièces faites depuis, jamais moins de 8 Go de réserve.
+- **« Comment l'IA connaît-elle l'arrière ? »** : elle le devine à partir d'une seule image. `references/hunyuan3d.md` l'explique et dit comment limiter les erreurs. Une image de profil pur a donné une rangée de sept pointes au lieu d'une.
+- **Premières pièces 3D faites avec les images locales** (tête, corne, queue et pointe d'un dragon) : œil, langue et dents séparés.
+- Mesurer l'épaisseur du cou sur la photo et sur l'image : trois IA sur quatre n'avaient pas vu un cou deux fois trop fin.
+- Blender travaille sans fenêtre, sauf demande de l'utilisateur.
+
 ## v1.6.0 (2026-12-24)
 Les images des pièces se font maintenant sur le PC, sans quota.
 - **FLUX 3 Image Klein** isole une pièce de la photo, complète ce qui était caché, enlève ce qu'on lui dit, dessine une vue qui manque. **Z-Image Turbo** ajoute ensuite le relief à 30 %. Guide avec la recette, les demandes qui marchent et les erreurs : `references/images.md`.

@@ -32,7 +32,7 @@ The author looked at both and said: FLUX 3 is better for the body, Z-Image for t
 4. In the text for Z-Image, name the PALE and SMOOTH zones ("plain light cream beige snout", "smooth forearm"): it darkens and scales what is not named.
 5. Enlarge the result three times next to FLUX 3's picture before showing it: eyes, warts, extra spikes, darker colour. The eye was found by Gemini, not by the chef.
 
-**The 3D made from these pictures is NOT tried yet**: nobody knows if Hunyuan3D keeps the relief of step 2. First part: make both, with and without step 2, and compare.
+**In 3D (2026-12-24, head of the dragon)**: the best part of this skill so far; eye, tongue and every tooth separate, where the whole dragon in one piece had lost its eye and melted its teeth. Not compared with a head made from step 1 alone: nobody knows how much of it comes from step 2.
 
 ## How to ask
 FLUX 3 wants a full description in English, 50 to 150 words, not an order of three words:
@@ -49,11 +49,18 @@ FLUX 3 wants a full description in English, 50 to 150 words, not an order of thr
 - FLUX 3 takes up to ten pictures at once (photo and details for example): not tried here.
 - For a part, give `size` [1024, 1024] (Hunyuan3D wants a square); without it the result keeps the proportions of the photo.
 
+### The same subject, one thing changed (whole animal, 2026-12-24)
+How the picture of the accepted dragon was made, 32 s per try, always from the last good picture:
+1. **Take the coloured light out**: "Edit the reference image. The same complete dragon, same pose, same camera angle, same proportions: [inventory]. Change only the light: soft even neutral white studio light from all sides, no blue light, no coloured reflections, no cast shadow. The back, the thighs and the tail are warm reddish brown and dark brown scales, not blue. Pure white background. The whole dragon is visible, nothing cropped." The blue was gone at the first try, nothing else moved.
+2. **"I don't like the legs"**: ask WHICH part, foot or leg, then send two or three clearly different versions on one sheet with a letter: "Change only the legs above the feet. [thighs, knees, shins]. Keep exactly the same feet, toes and claws, and keep everything else unchanged: [inventory]". The user answers with one letter. The first sheet changed feet and legs together, and was not what they meant.
+3. Look at the picture enlarged: a small checker pattern had appeared under the belly, erased with a polygon. Erasing "everything grey" in a rectangle ate the leg behind.
+
 Z-Image wants a description too, ending with "isolated on a plain pure white background, soft even neutral white studio light, no blue light, no shadow, clean sharp edges, richly detailed sculpted relief, stylised high quality 3D game asset render".
 
 ## What went wrong
 - **Count on the PHOTO, zoomed in, before calling a picture wrong.** The hind foot came back with four claws, twice; the chef had asked for three and called it a mistake. The photo shows four.
 - **A critic is checked on the photo too.** Gemini on the eight parts of the dragon: right about the invented eye, a tail too thin, a round spike where the photo has a flat blade; wrong about "one jaw spike too many" and "the copper ring does not exist". Zoom, then decide.
+- **Measure the thickness on the photo and on the picture** (share of the height, same place): the neck of the dragon came back at 0.13 instead of 0.26. Three AIs and the chef had looked at it; one saw it. Asked for "thick, at its middle as wide as one quarter of the height of the whole object", it came right.
 - **A long thin part laid flat fills a tenth of the picture** (the tail): ask for it on the diagonal, in slight three-quarter view, thick at the base. That second request worked at the first try.
 - A leg stump stayed on the body when the request was "remove the legs". It worked when the request described the result: "one closed egg-shaped object without any limb, its left end is a simple rounded rump".
 - "One claw alone" failed three times (ball, collar, straight cut). A claw, a tooth, a simple spike = a cone: model it in Blender.

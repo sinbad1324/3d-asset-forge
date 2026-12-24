@@ -6,7 +6,7 @@
 | Mechanical (doors, turrets, hinged props) | Rigid pieces | one bone per moving part, hinge limits | procedural |
 | Insect / arthropod | Rigid pieces (P3-SAM) | profile JSON (examples: `profiles/*_rig.json`) | procedural: analytic IK, tripod gait, springs, flight |
 | Spider / 8-legged | Soft, per-limb weights | `scripts/rig/rig_spider.py` | walk, idle, jump (procedural) |
-| Other organic creature with legs (quadruped, bird) | Soft, automatic rig | UniRig (`unirig.md`), checked with `rig_check.py`; when it misses limbs: new profile + `blender-character-rigging` | `walk_any.py` (2 to 8 legs), the rest by hand; consult agy early |
+| Other organic creature with legs (quadruped, bird, dragon): one body + head apart, `animal.md` | Soft, automatic rig | UniRig (`unirig.md`), checked with `rig_check.py`; when it misses limbs: new profile + `blender-character-rigging` | `walk_any.py` (2 to 8 legs), the rest by hand; consult agy early |
 | Humanoid / biped (generated in parts, `reconstruction.md` section B) | Rigid armour + soft cloth | `profiles/chevalier_humanoid.json` as a base, arm joints from UniRig (`unirig.md`) | Kimodo, retargeted (`humanoid-kimodo.md`) |
 
 Snake, fish, anything without legs: UniRig never tried, `walk_any.py` refuses it; spine of a few bones and a wave by hand.

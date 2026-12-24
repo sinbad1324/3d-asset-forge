@@ -8,6 +8,9 @@ Load first: `atlas-3d-texturing`. Consult agy Neon (high) on colour and roughnes
 3. `blender -b rigged.blend --python retouch_apply.py -- DIR out.glb` (metallic 0).
 4. Judge the renders from BOTH sides and in close-up.
 
+## Scales over a whole animal
+`color/animal_skin.py`, before the rig, no skeleton needed: `animal.md`.
+
 ## Relief lost by the 40,000-face cut: normal map
 `scripts/color/bake_normal.py -- part_shape.glb part.glb out.glb [size=2048] [strength=1.0] [smooth=12] [core=2]` (Blender, CPU, 10-20 s per part): brings back quilting, straps, stitches from the full `*_shape.glb`. `core` removes the ripples of the generator (faces: `core=3`). It refuses a pair that does not match. Bake each part BEFORE the assembly; `build_knight.py` picks `<part>_n.glb` when it exists. Look at the skin and the smooth steel in raking light: ripples show there first.
 

@@ -29,6 +29,7 @@ For any AI or person who continues this project without having seen the conversa
 | Rules, roles, phases | `SKILL.md` |
 | The author's method, 16 steps from pictures to model (explains the 18 steps of `job.py`) | `references/reconstruction.md` |
 | Which AI makes a picture, how to ask it | `references/images.md` |
+| **An animal: one body, head apart, scales and claws by script** | `references/animal.md` |
 | Cutting into parts, repeated parts, flat parts | `references/part-by-part.md` |
 | Generator: settings, limits measured | `references/hunyuan3d.md`, `references/gpu-settings.md` |
 | Which route for which subject | `references/routes.md` |
@@ -46,6 +47,7 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 | Hunyuan3D 2.1, not TRELLIS.2 | compared on an ant, a chest and a knight; chosen by the author |
 | Pictures: FLUX 3 first, then Z-Image at 0.30 | compared on the head, the leg and the horn of the dragon; the author found FLUX 3 better for the body and Z-Image for the relief, together they keep both |
 | Part by part, head always apart | in one block, faces, hands and teeth come out melted |
+| **Animals: body, neck, legs and tail in one generation**, head apart | the dragon in seven parts was refused, the one in one body accepted 7/10 (2026-12-24) |
 | A repeated part is made once and copied | generation is slow and two draws never match |
 | Flat parts are cut out of the picture | Hunyuan3D gave a board of 2.2 million faces for a feather |
 | Insects in rigid pieces, one bone each | soft weights stretch thin legs |
@@ -55,23 +57,25 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 | One GPU tool at a time | 16 GB are full with one |
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
-## State (2026-12-24, v1.6.0)
+## State (2026-12-24, v1.7.0)
 - Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
-- Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon (no eye, melted teeth, two horns instead of three, back too blue).
+- Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon of 2026-12-23 (no eye, melted teeth, two horns, blue back). The dragon of 2026-12-24 replaces it: `references/animal.md`.
 - Not tried by anyone else yet: `scripts/hunyuan3d/install.sh` was run in a fresh folder on the author's PC, with the packages and models already there; a PC without anything was never tried.
 - Licence: MIT, chosen by the author on 2026-12-23 (`LICENSE`). Code of others, and the tools that keep their own licence: `THIRD_PARTY.md`. Adding code of someone else: check its licence and add it there first.
 - Giraffe and toucan are example models of UniRig; the first pictures of the leopard and the dragon are examples of Hunyuan3D.
 
 ## To do, in this order
 The pictures, models and notebooks named here are on the author's PC only: points 1 to 3 are for them.
-1. Dragon in parts, eight of them (Gemini refused four: legs, toes and tail in one piece melt). The pictures are made with `references/images.md`; the author has to judge them before any 3D. Nothing has been generated in 3D from this new kind of picture yet: do ONE part first and compare. Details in the notebook of the job.
+1. Dragon in one body, accepted 7/10 on 2026-12-24 without skeleton. Left: sharper spikes, more of them on the neck, underside of the tail tip, then skeleton and walk (first animal with a separate head and claws: they must follow their bone). Details in the notebook of the job.
 2. Head of the leopard, from a picture without whiskers; whiskers added in Blender.
 3. Hand of the fighter: the restored picture waits for the author's yes.
 4. Import a character into Roblox Studio: files are written and read back, never imported.
 5. Walks of animals, more alive. Gemini Neon (2026-12-23) gave 2 to 4 out of 10. Wrong about the feet (it saw them drift sideways; measured: 0.0 % of the height on the leopard and the dragon). Right about the rest: the body hardly moves (dragon 0.4 % of the height up and down, leopard 1.3 %), no weight on the standing leg, still head, low paws, tail always bent to the same side. Correct `scripts/anim/walk_any.py`, with a measure for each.
 6. Never tried: a dragon with wings, a snake, a fish.
-7. Tests without the author's models: on another PC only 6 of the 26 run. A small free model per route would let the others run.
+7. Tests without the author's models: on another PC only 6 of the 27 run. A small free model per route would let the others run.
 8. Export: normal and occlusion maps are ignored by `roblox_export.py`.
+
+- Scenery (asked by the author, 2026-12-24): our OWN method, from our own tools: picture of the place, list of the elements, each repeated element (rock, tree, pillar) generated once then copied, a simple ground, then `roblox_export.py`. First try: an arena for the dragon (chosen by the author). Do not start from the text or the scripts of `roblox-map-builder`: its licence forbids a published skill based on it.
 
 ## Changing this skill
 1. Reproduce the defect and MEASURE it.
@@ -88,6 +92,7 @@ The pictures, models and notebooks named here are on the author's PC only: point
 - Believing "PASS": knees swung sideways while every number was good. Look from the front, the side and close up.
 - Giving percentages without dividing by the size of the model.
 - Opening an animation at 24 images per second instead of 30 (use `scripts/qa/clips.py`).
+- Retouching seven parts for hours before looking at them together: the whole was refused in one word.
 - Working alone for hours without asking the second model.
 - Announcing a correction after testing only half of it: "works with an accent" was true for the installation, not for the colours nor the export. Run the whole chain, then speak.
 - pymeshlab and OpenCV refuse every path with an accent, even a relative one: give them a plain temporary folder (see `scripts/generate/run_paint.py`).
