@@ -45,6 +45,12 @@ Load first: `blender-character-rigging`, `blender-rigging`, `atlas-3d-rigging`, 
 - Head size and head tilt not measured: compare head height / total height with the reference, and level the head on average after a retarget.
 - Joint limits only in the spec, not enforced: head yaw +-120.
 
+- **Skirt and thighs in one skin** (whole body generated at once): stretched like a curtain when the knee rises. Name the thigh by its distance to the leg axis AND its colour, smooth that choice into whole zones, delete the faces between the two, then the crumbs. A choice by colour alone left ragged edges.
+- **Spear and feet under the ground** in a landing (7 cm and 3 cm for a model of 1 m): after solving a pose, measure the lowest point of the foot and of the weapon and raise the target by what is missing.
+- **Hole at the wrist** of a grafted hand when it turns: a ball of cloth inside the cuff, on the forearm bone.
+- **Parts through each other**: count the faces that cross (`BVHTree.overlap`) between moving parts and body on every third frame. Drums that looked right from the front crossed the body on 700 faces.
+- Blender writes a RELATIVE render path at the root of the disk (`C:/qa`): always `os.path.abspath`. Set `render.fps` BEFORE importing a GLB, or the times are wrong.
+
 ## QA gate
 `blender -b --factory-startup --python scripts/qa/qa_gate.py -- rig.glb spec.json outdir` gives a report and a contact sheet (6 spec-bounded poses x 4 views). Check piece count, stray islands, gap at joints (< 0.015 x body length), BVH overlaps, then LOOK at the sheet. `scripts/qa/check_feet.py`, `dump_rig.py`, `plot_rig.py` help on legs. Any other skeleton: `rig_check.py` (pictures and forgotten points, NOT a pass mark) and `check_creature_walk.py` (pass or fail). Skill `blender-asset-qa` adds multi-angle visual checks.
 

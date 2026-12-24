@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.8.0 (2026-12-24)
+Un deuxième générateur 3D, et une règle pour choisir entre les deux.
+- **Pixal3D pour les personnages et les formes organiques, Hunyuan3D pour les objets à bords droits.** Même coffre fait avec les deux : bandes plus droites et rivets plus nets avec Hunyuan3D. Même statue faite avec les deux : 9/10 contre 8/10 selon l'auteur. Puis un guerrier complet, assemblé, repeint et animé : 9/10. Guide : `references/pixal3d.md` (une ou quatre images, ce qu'il rate, erreurs déjà faites).
+- `scripts/pixal3d/` : `install.sh` (versions figées), `pixal.py` (une image ou quatre vues, sans fenêtre), `finish.py` (nettoie, redresse, allège et recuit les couleurs). `doctor.py` le connaît, nouveau test `pixal`.
+- Formes rondes ou géométriques (tambour, roue, anneau) : par script dans Blender, plus nettes que l'IA.
+- Rig : jupe et cuisses soudées, pieds et arme sous le sol, trou au poignet, pièces qui se traversent (`references/rigging.md`).
+- Limite connue : `install.sh` de Pixal3D n'a jamais été essayé sur un PC vide.
+- `generate.py --round-base` : pour un socle, une assiette, une pièce de monnaie. Le contrôle des « disques de sol » refusait le socle rond d'une statue, trois essais de suite.
+- `lighten.py` accepte les pièces copiées qui partagent le même maillage (24 bras, plumes) : il s'arrêtait avec « multi-user data ».
+
 ## v1.7.0 (2026-12-24)
 Les animaux se font en un seul corps, avec leurs détails ajoutés partout à la fois.
 - **Un animal se fait en un seul corps, la tête à part.** Guide complet : `references/animal.md` (méthode, réglages, erreurs, ce qui reste à améliorer). Un dragon en sept pièces, belles une par une, donnait un puzzle ; le même en un corps a été validé 7/10 par l'auteur.

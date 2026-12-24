@@ -1,6 +1,6 @@
-# Hunyuan3D 2.1: how to get good models (THE generator of this skill)
+# Hunyuan3D 2.1: how to get good models (generator of hard-edged objects)
 
-Chosen by the user on 2026-12-21 after tests against TRELLIS.2 on an ant, a chest and a knight. Do not propose or launch another generator unless the user asks. Installed at `~/Documents/hunyuan3d`, RTX 5070 Ti 16 GB.
+**Since 2026-12-24 characters and organic shapes go to Pixal3D: `pixal3d.md`.** Use this one for objects with straight hard edges (chest, crate, furniture), for a part that Pixal3D misses twice, or when Pixal3D is not installed. The advice on cutting into parts holds for both. Installed at `~/Documents/hunyuan3d`, RTX 5070 Ti 16 GB.
 
 ## Golden rule: part by part, then assemble
 Each generation has a fixed budget, whatever the settings:
@@ -53,6 +53,7 @@ The generator gets ONE picture. What the picture does not show (back, far side, 
 It never outputs separate pieces: overlapping things come out welded. Separate them by generating parts, or afterwards with P3-SAM (insects).
 
 ## Invented floor disc
+**The object itself is a disc (pedestal, plate, coin)?** Add `--round-base`: the check only reports, and you look at the result yourself.
 On a whole body the generator sometimes adds a disc under the feet: it fills the volume, the body keeps only 43% of the height and everything is blurred. `shape_max.py` makes a cheap preview first (octree 192), detects the disc (`checks.py`) and starts again with the next seed, two times at most. Seen twice with the same image, seed 1234. Read the `PREVIEW` lines of `<name>_shape.glb.log`.
 
 ## After each generation

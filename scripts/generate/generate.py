@@ -47,13 +47,13 @@ def run(label, cmd, out):
 
 a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 a.add_argument('image'); a.add_argument('out_dir'); a.add_argument('name')
-a.add_argument('--seed', type=int, default=1234); a.add_argument('--shape-only', action='store_true')
+a.add_argument('--seed', type=int, default=1234); a.add_argument('--shape-only', action='store_true'); a.add_argument('--round-base', action='store_true', help='the object itself is a pedestal, a plate, a coin: do not refuse a disc')
 a = a.parse_args()
 image, d = os.path.abspath(a.image), os.path.abspath(a.out_dir)
 if not os.path.isfile(image):
     sys.exit(f'image not found: {image}')
 os.makedirs(d, exist_ok=True)
 shape, final = os.path.join(d, a.name + '_shape.glb'), os.path.join(d, a.name + '.glb')
-run('shape', [PY, os.path.join(HERE, 'shape_max.py'), image, shape, str(a.seed)], shape)
+run('shape', [PY, os.path.join(HERE, 'shape_max.py'), image, shape, str(a.seed), *(['round-base'] if a.round_base else [])], shape)
 if not a.shape_only:
     run('texture', [PY, os.path.join(HERE, 'run_paint.py'), shape, shape[:-4] + '_nobg.png', final, '6', '512'], final)

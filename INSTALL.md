@@ -7,7 +7,8 @@ Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. N
 |---|---|---|---|
 | 1 | Git, Python 3.10 or newer, uv, Visual Studio 2022 with "Desktop development with C++", Blender 5.2 | about 10 GB | everything |
 | 2 | This skill | small | everything |
-| 3 | Hunyuan3D 2.1 with its models | about 25 GB | generating |
+| 3 | Hunyuan3D 2.1 with its models | about 25 GB | generating hard-edged objects; its Python also runs several scripts of the skill |
+| 3b | Pixal3D | 26 GB of models, 5 GB of packages | generating characters and organic shapes |
 | 4 | UniRig | 10 GB, 13 on the disk | animals, arms of humanoids |
 | 5 | Kimodo | about 25 GB | movements of humanoids |
 | 6 | P3-SAM | about 7 GB | insects in rigid pieces |
@@ -31,6 +32,11 @@ First check, with nothing but Blender: `python scripts/smoke_test.py <empty fold
 **Licence of Tencent: no rights in the European Union, the United Kingdom and South Korea.** Tell the user before installing.
 `bash scripts/hunyuan3d/install.sh`. It fixes the version and the packages, builds two small programs with Visual Studio, changes four files so that it runs without the CUDA toolkit (`windows.py` says which), and downloads the models. Interrupted: run it again. Another folder: `HUNYUAN_DIR`.
 Then: `python scripts/generate/generate.py <picture> <out_dir> test`, 11 to 18 minutes, and LOOK at the result.
+
+## 3b. Pixal3D
+**MIT licence, but the page of the model also says "not allowed in the EU".** Tell the user before installing.
+`bash scripts/pixal3d/install.sh` (`one` after it: single picture only, 15 GB of models). It fixes the versions of ComfyUI, the packages, the circuits and the models. Another folder: `PIXAL3D_DIR`. Never tried on an empty PC.
+Then `python scripts/pixal3d/pixal.py --check`, and `references/pixal3d.md`.
 
 ## 4. UniRig
 `bash scripts/unirig/install.sh`, then `references/unirig.md`. Another folder: `UNIRIG_DIR`.

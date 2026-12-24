@@ -9,7 +9,7 @@ For any AI or person who continues this project without having seen the conversa
 | Tool | Does | Never use it for |
 |---|---|---|
 | FLUX 3 + Z-Image (`references/images.md`) | the picture of each part, without quota | deciding: the user judges every picture |
-| Hunyuan3D 2.1 | one picture -> one part with its colours | flat parts, a whole detailed character in one block |
+| Pixal3D (organic), Hunyuan3D 2.1 (hard edges) | one picture or four views -> one part with its colours | turned shapes (script in Blender), flat parts, a whole detailed character in one block |
 | Blender 5.2, without window | assembly, skeleton, animation, checks, export | |
 | UniRig | skeleton of animals, arms of humanoids | insects, blocky characters |
 | Kimodo | human movements | animals |
@@ -31,7 +31,7 @@ For any AI or person who continues this project without having seen the conversa
 | Which AI makes a picture, how to ask it | `references/images.md` |
 | **An animal: one body, head apart, scales and claws by script** | `references/animal.md` |
 | Cutting into parts, repeated parts, flat parts | `references/part-by-part.md` |
-| Generator: settings, limits measured | `references/hunyuan3d.md`, `references/gpu-settings.md` |
+| Generator: settings, limits measured | `references/pixal3d.md` (which one for what), `references/hunyuan3d.md`, `references/gpu-settings.md` |
 | Which route for which subject | `references/routes.md` |
 | Skeleton, weights, mistakes made | `references/rigging.md`, `references/unirig.md`, `references/humanoid-kimodo.md` |
 | Colours | `references/coloring.md` |
@@ -44,7 +44,8 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 ## Decisions already taken: do not reopen without a new fact
 | Decision | Why |
 |---|---|
-| Hunyuan3D 2.1, not TRELLIS.2 | compared on an ant, a chest and a knight; chosen by the author |
+| **Pixal3D for organic shapes, Hunyuan3D for hard edges** | same statue with both: 9/10 against 8/10; same chest with both: Hunyuan3D straighter and clearer (2026-12-24, one object each) |
+| Hunyuan3D 2.1, not TRELLIS.2 alone | compared on an ant, a chest and a knight; chosen by the author |
 | Pictures: FLUX 3 first, then Z-Image at 0.30 | compared on the head, the leg and the horn of the dragon; the author found FLUX 3 better for the body and Z-Image for the relief, together they keep both |
 | Part by part, head always apart | in one block, faces, hands and teeth come out melted |
 | **Animals: body, neck, legs and tail in one generation**, head apart | the dragon in seven parts was refused, the one in one body accepted 7/10 (2026-12-24) |
@@ -57,9 +58,10 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 | One GPU tool at a time | 16 GB are full with one |
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
-## State (2026-12-24, v1.7.0)
+## State (2026-12-24, v1.8.0)
 - Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
 - Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon of 2026-12-23 (no eye, melted teeth, two horns, blue back). The dragon of 2026-12-24 replaces it: `references/animal.md`.
+- Pixal3D: a statue (9/10) and an animated warrior (9/10). Not tried yet on an accepted animal: only one promising test of the dragon.
 - Not tried by anyone else yet: `scripts/hunyuan3d/install.sh` was run in a fresh folder on the author's PC, with the packages and models already there; a PC without anything was never tried.
 - Licence: MIT, chosen by the author on 2026-12-23 (`LICENSE`). Code of others, and the tools that keep their own licence: `THIRD_PARTY.md`. Adding code of someone else: check its licence and add it there first.
 - Giraffe and toucan are example models of UniRig; the first pictures of the leopard and the dragon are examples of Hunyuan3D.
