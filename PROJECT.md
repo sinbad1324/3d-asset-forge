@@ -4,15 +4,16 @@ For any AI or person who continues this project without having seen the conversa
 
 ## In one minute
 **Goal**: from a text, a photo or a mesh to a model for a game (shape, colours, skeleton, animation), on the user's own PC, faithful to the picture.
-**How**: a chef (Claude, or the AI that opened this folder) directs the five tools below and checks their results with scripts and pictures.
+**How**: a chef (Claude, or the AI that opened this folder) directs the tools below and checks their results with scripts and pictures.
 
 | Tool | Does | Never use it for |
 |---|---|---|
+| FLUX 3 + Z-Image (`references/images.md`) | the picture of each part, without quota | deciding: the user judges every picture |
 | Hunyuan3D 2.1 | one picture -> one part with its colours | flat parts, a whole detailed character in one block |
 | Blender 5.2, without window | assembly, skeleton, animation, checks, export | |
 | UniRig | skeleton of animals, arms of humanoids | insects, blocky characters |
 | Kimodo | human movements | animals |
-| Gemini (`agy`) | pictures, and a critic at every checkpoint | deciding alone |
+| Gemini (`agy`), Codex for pictures | the critics at every checkpoint; Gemini makes pictures when the two above are missing | deciding alone |
 
 ## How to work, every time
 1. First time on this PC: `python scripts/doctor.py`. Something missing: `INSTALL.md`.
@@ -27,6 +28,7 @@ For any AI or person who continues this project without having seen the conversa
 |---|---|
 | Rules, roles, phases | `SKILL.md` |
 | The author's method, 16 steps from pictures to model (explains the 18 steps of `job.py`) | `references/reconstruction.md` |
+| Which AI makes a picture, how to ask it | `references/images.md` |
 | Cutting into parts, repeated parts, flat parts | `references/part-by-part.md` |
 | Generator: settings, limits measured | `references/hunyuan3d.md`, `references/gpu-settings.md` |
 | Which route for which subject | `references/routes.md` |
@@ -36,12 +38,13 @@ For any AI or person who continues this project without having seen the conversa
 | A complete example with its errors | `references/case-knight.md` |
 | Export to Roblox | `references/roblox-export.md` |
 | What changed, known limits | `CHANGELOG.md` |
-Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `rig`, `unirig`, `anim`, `color`, `qa` (checks), `viewer` (pages), `export`. `profiles/`: joints of the subjects already made.
+Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `assemble`, `rig`, `unirig`, `anim`, `color`, `qa` (checks), `viewer` (pages), `export`. `profiles/`: joints of the subjects already made.
 
 ## Decisions already taken: do not reopen without a new fact
 | Decision | Why |
 |---|---|
 | Hunyuan3D 2.1, not TRELLIS.2 | compared on an ant, a chest and a knight; chosen by the author |
+| Pictures: FLUX 3 first, then Z-Image at 0.30 | compared on the head, the leg and the horn of the dragon; the author found FLUX 3 better for the body and Z-Image for the relief, together they keep both |
 | Part by part, head always apart | in one block, faces, hands and teeth come out melted |
 | A repeated part is made once and copied | generation is slow and two draws never match |
 | Flat parts are cut out of the picture | Hunyuan3D gave a board of 2.2 million faces for a feather |
@@ -52,7 +55,7 @@ Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `
 | One GPU tool at a time | 16 GB are full with one |
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
-## State (2026-12-23, v1.5.0)
+## State (2026-12-24, v1.6.0)
 - Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
 - Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon (no eye, melted teeth, two horns instead of three, back too blue).
 - Not tried by anyone else yet: `scripts/hunyuan3d/install.sh` was run in a fresh folder on the author's PC, with the packages and models already there; a PC without anything was never tried.
@@ -61,13 +64,13 @@ Scripts: usage in the first lines of each one. `scripts/generate`, `assemble`, `
 
 ## To do, in this order
 The pictures, models and notebooks named here are on the author's PC only: points 1 to 3 are for them.
-1. Dragon in parts. First plan: head, body, one claw, one spike (four pictures by the author). Gemini Neon refused it: legs, toes and tail in one piece melt; it proposes eight parts. The author has to choose; details in the notebook of the job.
+1. Dragon in parts, eight of them (Gemini refused four: legs, toes and tail in one piece melt). The pictures are made with `references/images.md`; the author has to judge them before any 3D. Nothing has been generated in 3D from this new kind of picture yet: do ONE part first and compare. Details in the notebook of the job.
 2. Head of the leopard, from a picture without whiskers; whiskers added in Blender.
 3. Hand of the fighter: the restored picture waits for the author's yes.
 4. Import a character into Roblox Studio: files are written and read back, never imported.
 5. Walks of animals, more alive. Gemini Neon (2026-12-23) gave 2 to 4 out of 10. Wrong about the feet (it saw them drift sideways; measured: 0.0 % of the height on the leopard and the dragon). Right about the rest: the body hardly moves (dragon 0.4 % of the height up and down, leopard 1.3 %), no weight on the standing leg, still head, low paws, tail always bent to the same side. Correct `scripts/anim/walk_any.py`, with a measure for each.
 6. Never tried: a dragon with wings, a snake, a fish.
-7. Tests without the author's models: on another PC only 5 of the 25 run. A small free model per route would let the others run.
+7. Tests without the author's models: on another PC only 6 of the 26 run. A small free model per route would let the others run.
 8. Export: normal and occlusion maps are ignored by `roblox_export.py`.
 
 ## Changing this skill

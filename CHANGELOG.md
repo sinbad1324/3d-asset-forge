@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.6.0 (2026-12-24)
+Les images des pièces se font maintenant sur le PC, sans quota.
+- **FLUX 3 Image Klein** isole une pièce de la photo, complète ce qui était caché, enlève ce qu'on lui dit, dessine une vue qui manque. **Z-Image Turbo** ajoute ensuite le relief à 30 %. Guide avec la recette, les demandes qui marchent et les erreurs : `references/images.md`.
+- **Corps et cou : FLUX 3 seul.** L'auteur l'avait remarqué ; Z-Image y a inventé un petit œil.
+- `scripts/images/picture.py` : une liste d'images pour les deux IA, refusée avant de charger quoi que ce soit si elle est fausse, si une IA manque ou si la carte est prise. Les photos de téléphone (couchées, très grandes) sont redressées et réduites. `scripts/images/install.sh` : versions figées.
+- Gemini et Codex critiquent les images, et l'utilisateur les juge toujours avant la 3D. Leurs erreurs déjà vues sont notées : Codex compte mal les doigts.
+- **Licence à connaître** : FLUX 3 est gratuit pour un jeu sous 5 millions de dollars de revenu par an.
+- `smoke_test.py` : 26 tests, dont un pour les listes d'images.
+- Relu par Gemini Neon : une douzaine de défauts confirmés et corrigés avant la sortie.
+
+### Limites connues
+- Aucun modèle 3D n'a encore été généré à partir de ces images.
+- Installation essayée sur le PC de l'auteur, avec les modèles et les paquets déjà téléchargés, pas sur un PC vide.
+
 ## v1.5.0 (2026-12-23)
 Une autre IA peut installer le skill, le comprendre et reprendre un travail en cours sans avoir vu les conversations.
 - **`job.py`, le carnet de chaque modèle** : 18 étapes dans l'ordre, chacune cochée avec sa preuve, plus les décisions, graines, fichiers et liens. Il refuse de sauter une étape, une preuve vide ou un fichier absent, et **une étape de contrôle sans l'avis d'une autre IA**.

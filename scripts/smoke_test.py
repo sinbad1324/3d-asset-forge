@@ -117,10 +117,16 @@ def watchdog():       # a stuck generation must be killed, child included
     except SystemExit as e: assert 'stopped after' in str(e), e
     assert not os.path.exists(W+'/never.glb'), 'the half-written file is still there'
     time.sleep(1); a = open(f).read(); time.sleep(1); assert open(f).read() == a, 'the child process is still running'; return f'stuck job killed after {time.time()-t-2:.0f} s'
-JOBS = {'made_up': made_up, 'white': white, 'notebook': notebook, 'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'unirig_joints': unirig_joints, 'creature_walk': creature_walk, 'bad_walk': bad_walk, 'feathers': feathers, 'sheet': sheet, 'pictures': pictures, 'phone': phone, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
+def picture_list():   # the list of pictures is refused BEFORE 15 GB are loaded; order: flux3 first, then zimage, which may start from its pictures
+    d = W+'/picture_list'; os.makedirs(d, exist_ok=True); f = d+'/j.json'; open(d+'/photo.png', 'wb').close(); T = dict(prompt='a leg')
+    def go(*jobs, **k): json.dump(jobs, open(f, 'w')); return sh(sys.executable, f'{K}/images/picture.py', f, '--check', cwd=d, **k)
+    go(dict(T, out='b.png', ai='zimage', image='a.png'), dict(T, out='a.png', image='photo.png'), want=['ORDER a.png b.png']); bad = [dict(T, out='a.png', image='no.png'), dict(T, out='a.png', ai='other'), dict(out='a.png', prompt=' '), dict(T, out='a.png', ai='zimage', image=['photo.png']*2), dict(T, out='a.png', image='photo.png', strength=.1), dict(T, out='a.png', size=[1000, 1024]), dict(T, out='a.png', size=1024), dict(T, out='a'), dict(T, out='a.png', image='b.png')]
+    for j in bad: go(j, *([dict(T, out='b.png', ai='zimage')] if j.get('image') == 'b.png' else []), code=1, want=['REFUSED', 'a'])
+    assert sorted(os.listdir(d)) == ['j.json', 'photo.png']; return f'right order, {len(bad)} wrong lists refused'
+JOBS = {'made_up': made_up, 'picture_list': picture_list, 'white': white, 'notebook': notebook, 'knight': knight, 'bad_skirt': bad_skirt, 'one_piece': one_piece, 'new_head': new_head, 'unirig_joints': unirig_joints, 'creature_walk': creature_walk, 'bad_walk': bad_walk, 'feathers': feathers, 'sheet': sheet, 'pictures': pictures, 'phone': phone, 'relief': relief, 'roblox': roblox, 'floor': floor, 'watchdog': watchdog, 'bad_rig': bad_rig, 'limits': limits, 'viewer': viewer, 'spider': spider, **{n: (lambda n=n: insect(n)) for n in INS}}
 pick = sys.argv[2:] or list(JOBS); bad = 0
 def run(n):
-    t = time.time(); need = {'made_up': BL, 'white': BL, 'notebook': K, 'limits': shutil.which('node') or 'node', 'watchdog': PY, 'spider': SP, 'bad_rig': M+'/fourmi_rousse', 'viewer': M+'/fourmi_rousse', **{k: f'{M}/{v[0]}' for k, v in INS.items()}}.get(n, C)
+    t = time.time(); need = {'made_up': BL, 'white': BL, 'notebook': K, 'picture_list': K, 'limits': shutil.which('node') or 'node', 'watchdog': PY, 'spider': SP, 'bad_rig': M+'/fourmi_rousse', 'viewer': M+'/fourmi_rousse', **{k: f'{M}/{v[0]}' for k, v in INS.items()}}.get(n, C)
     if not os.path.exists(need): return n, 'SKIP', f'{need} is not on this PC (the models of the author are not published)' if need.startswith((M, SP)) else f'{need} is missing: scripts/doctor.py', 0
     try: return n, 'PASS', JOBS[n](), time.time()-t
     except Exception as e: return n, 'FAIL', f'{type(e).__name__}: {e}', time.time()-t

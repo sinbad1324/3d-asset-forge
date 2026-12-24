@@ -30,7 +30,7 @@ Do NOT cut: a continuous smooth surface with nowhere to hide the joint (bare ski
 Stop cutting when each important part fills its own image with a compact shape (about 1:1 to 2:1), or when Blender or a texture would fix the rest faster than one more generation (about 11-18 min each on this PC).
 
 ### Repeated parts: generate once, copy (the user's order, 2026-12-23)
-Each generation costs one picture of Gemini's small quota and 11-18 min of GPU, and two generations of the same feather never match. So, before generating, group the parts of the list by MODEL, not by place.
+Each generation costs one picture to be judged by the user and 11-18 min of GPU, and two generations of the same feather never match. So, before generating, group the parts of the list by MODEL, not by place.
 | The parts differ by | Do |
 |---|---|
 | place, angle, size, slight bend | same model, copied: move, turn, scale, bend in Blender |
@@ -63,7 +63,7 @@ Consult agy (Neon medium) on the plan with the reference image, then show the us
 
 Worked example, the knight (about 1 h GPU): head (done), padded tunic without armour or belt, breastplate + gorget, pauldron x1 mirrored, bracer + hand x1 mirrored. Blender: straps, belt, buckles, rivets, dagger, upper sleeves. Normal map: quilting. Kept: trousers and boots; pouches to re-check in close-up.
 
-## Step 4: make each part's image (agy)
+## Step 4: make each part's image (`images.md`: FLUX 3 then Z-Image; agy when they are missing)
 Part fully visible in the reference: have it RESTORED (`reconstruction.md`, section C), it stays much closer to the original. Part partly covered by something: ask for a NEW image of the part alone, as below. Never a raw crop:
 - same design, colours, style and angle as the reference; part fills 80-90% of a square image; plain background; flat light; no highlights;
 - REMOVE whatever covers it (arms, pauldrons, belt, hair) and draw the hidden surface cleanly; also remove details going to route B, or the AI bakes strap ghosts into the cloth;

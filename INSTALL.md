@@ -1,6 +1,6 @@
 # Installation, for an AI that installs it for someone
 
-Do the steps in order. From step 3 on, run `python scripts/doctor.py` after each one and go on only when the line of that step says OK. Steps 4 to 8 are optional: install the ones the user needs, the others stay "absent", which is normal. **Ask the user before each download**, with its size. Never type a password or accept a licence for them.
+Do the steps in order. From step 3 on, run `python scripts/doctor.py` after each one and go on only when the line of that step says OK. Steps 4 to 9 are optional: install the ones the user needs, the others stay "absent", which is normal. **Ask the user before each download**, with its size. Never type a password or accept a licence for them.
 Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. Nothing is known about Linux, macOS, AMD cards or less memory. **Hunyuan3D reserves about 51 GB of memory** (card not included) while it makes a shape: with less than 64 GB, a large page file is needed, and big programs must be closed.
 
 | Step | What | Size | Needed for |
@@ -11,8 +11,9 @@ Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. N
 | 4 | UniRig | 10 GB, 13 on the disk | animals, arms of humanoids |
 | 5 | Kimodo | about 25 GB | movements of humanoids |
 | 6 | P3-SAM | about 7 GB | insects in rigid pieces |
-| 7 | `agy` (Gemini) | small, Google account | pictures, critic |
+| 7 | `agy` (Gemini) | small, Google account | critic; pictures without step 9 |
 | 8 | Node 22 or newer, Chrome | small | testing the pages |
+| 9 | FLUX 3 Image Klein and Z-Image Turbo | 15 + 31 GB, and 4.5 of packages | pictures without quota |
 Only the skeleton and the walk of animals already modelled? Steps 1, 2 and 4 are enough; `doctor.py` will still call Hunyuan3D MISSING, that is normal.
 
 ## 1. Programs
@@ -46,5 +47,8 @@ Install Google Antigravity's `agy` and let the user sign in. Commands and models
 ## 8. Node and Chrome
 `winget install -e --id OpenJS.NodeJS.LTS`, Chrome from google.com/chrome. The first page for the PC downloads Three.js and esbuild (about 60 MB).
 
-## 9. End
-`python scripts/smoke_test.py <empty folder>`: no FAIL. On another PC 5 tests run and 20 print SKIP: they use the author's models, which are not published. So after changing a script there, try it on a model of your own as well.
+## 9. Pictures without quota
+`bash scripts/images/install.sh` (both), `... flux3` or `... zimage` (one). Another folder: `IMAGE_AI_DIR`. FLUX 3 alone does most of the work; Z-Image adds the relief. **The user must accept the licence of FLUX 3 first**: free for a game under 5 million dollars of yearly revenue, `references/images.md`, last lines. Use: `references/images.md`.
+
+## 10. End
+`python scripts/smoke_test.py <empty folder>`: no FAIL. On another PC 6 tests run and 20 print SKIP: they use the author's models, which are not published. So after changing a script there, try it on a model of your own as well.

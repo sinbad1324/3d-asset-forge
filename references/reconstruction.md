@@ -11,7 +11,7 @@ Goal: faithful to the pictures, right proportions, clean geometry, parts separat
 | 3 | List its parts | detail inventory, `part-by-part.md` step 1; group the parts that repeat | no visible detail is missing from the list; each group has its number of copies |
 | 4 | One piece or several? | section B | agy reviewed the plan; more than 3 parts: the user has seen the list and the GPU time |
 | 5 | Cut out the picture of each part | the view that shows it best | the whole part is inside |
-| 6 | Gemini restores each picture | section C | Claude compared it with the original AND **the user accepted it** |
+| 6 | Each picture restored (`images.md`) | section C | Claude compared it with the original AND **the user accepted it** |
 | 7 | Hunyuan3D, one part at a time | `hunyuan3d.md` | |
 | 8 | Check each part from every side | section D | |
 | 9 | Correct it or generate it again | section D | no important error left on an essential part |
@@ -48,7 +48,8 @@ Cut only for quality, control, assembly, rig or movement. Each part is one logic
 - **Compatible proportions**: before generating, write the size of each part as a fraction of the total height. **(fact)** Every part comes out about 2 units high, whatever it is: that table is what puts it back to scale.
 
 ## C. Restoring the picture of a part
-Gemini makes the picture better, never different: sharper, more detail, clear contours, less noise, same proportions, colours, materials and style, nothing invented. The raw crop never goes to Hunyuan3D.
+**First choice since 2026-12-24: FLUX 3 then Z-Image at 0.30, on the PC, without quota: `images.md`.** The rules below stay true for every AI; the request in quotes is for Gemini, on a PC without them (the local ones: white background, and the whole photo when something is hidden).
+The picture becomes better, never different: sharper, more detail, clear contours, less noise, same proportions, colours, materials and style, nothing invented. The raw crop never goes to Hunyuan3D.
 Files in one staging folder: `reference.png` (whole picture) and `crop_big.png` (the part, enlarged to 1024 x 1024). `agy-rescue`, `gemini-4-neon-medium`. Prompt that worked:
 > "Look at two images: reference.png is a whole character. crop_big.png is a blurry enlargement of one part of it: [the part]. Make a RESTORED version of crop_big.png: exactly the same picture, only sharp and detailed. Rules. Same framing: every contour stays at the same place in the image, same pose, same angle, same proportions, same thickness, same number of [fingers, strips, spikes]. Same colours and same painted style as the reference. Do not add, remove, restyle, beautify or invent anything. Sharpen the contours, make the limits between [the elements] clearly readable, remove blur and noise. Remove [the neighbouring part], so that the part ends with [the clean edge]. Plain light grey background, flat even neutral white light, no coloured reflection, no cast shadow, no highlight, no text. Square image, highest resolution you can make. Save it as [name].png in the current folder and print its absolute path. Do not create or change any other file and do not run anything else."
 
