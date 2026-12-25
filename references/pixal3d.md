@@ -8,8 +8,9 @@ Pixal3D (Tencent ARC, built on TRELLIS.2) in a private ComfyUI, on the user's ca
 |---|---|
 | Character, face, hand, statue, cloth | **Pixal3D** |
 | Plant, tree, mushroom, foliage | **Pixal3D** (6 votes to 0) |
-| Furniture | **Pixal3D** first (3 to 0, 3 equal). Exception seen: a chest with straight metal bands was better with Hunyuan3D |
+| Furniture | **Pixal3D** first (3 to 0, 3 equal). Not a chest: next line |
 | Object with thin parts: leaves, strings, branches | **Pixal3D** |
+| Fruit, or a chest with metal bands | **Hunyuan3D**: "better detailed" (the author, 2026-12-25; three power fruits and one chest, NOT blind, and those fruits had been retouched by hand) |
 | Simple weapon: axe, sword | **Hunyuan3D** (`hunyuan3d.md`; 3 to 0, 1 equal). Not a crossbow: Pixal3D, 2 to 0 |
 | Round, compact animal: turtle, owl | **Hunyuan3D** (4 to 0). Slender animal with a tail, fox: Pixal3D, 2 to 0 |
 | Perfectly round or turned: drum, wheel, ring | script in Blender |
@@ -34,10 +35,11 @@ Measured on an RTX 5070 Ti: body with four views 110 s, head 130 s, hand 175 s, 
 | Part | Pictures | Why |
 |---|---|---|
 | Body, statue, anything whose back matters | four | true back and sides, comes out straight |
-| Face | make both, keep the best | the warrior's was better with ONE: with four, double edge on the helmet, facets behind, softer face |
+| Face, seen from the front only | make both, keep the best | the warrior's was better with ONE: with four, double edge on the helmet, facets behind, softer face |
+| Face that is the whole object, or seen from the side or behind (moon, mask, bust) | four | the author's crescent moon, 2026-12-25, same seed: with ONE the back was hollow like a mask and the mouth had holes; with four, full back, closed mouth, true profile, face as faithful. Left: folds on the forehead, a bumpy cheek |
 | Hand, weapon, small part | one | enough |
 | Drum, wheel, ring, pedestal, buckle | none | build it by script in Blender: rounder, lighter, sharper |
-The three other views are drawn by FLUX 3 from the front: when they disagree with each other, the edges come out double. Look at crest, horns and rims in the side view before launching. `--views` = camera on the LEFT of the object, behind, on its RIGHT.
+The three other views are drawn by **Gemini** from the front (choice of the author, 2026-12-25; the Buddha and the warrior were made with FLUX 3). Gemini out of quota: tell the user, who chooses to wait or to take FLUX 3. When the views disagree with each other, the edges come out double. Look at crest, horns and rims in the side view before launching. **A thin part that points sideways in the front view points away from the camera, or towards it, in a side view**: the moon's left view still showed its horn as in the front view, which risks a second horn. Repair: the outline of the opposite side view, mirrored, cuts the wrong one (nose and mouth must be at the same height in both), then show it to the user again. `--views` = camera on the LEFT of the object, behind, on its RIGHT.
 
 ## What it does badly
 - **Fingers inside a whole body**: mittens. Hands apart, one picture each, grafted at the wrist. An AI often draws a right hand when asked for a left one: check the thumb, mirror if needed.

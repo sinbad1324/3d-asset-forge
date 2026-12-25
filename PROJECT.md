@@ -58,7 +58,7 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 | One GPU tool at a time | 16 GB are full with one |
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
-## State (2026-12-25, v1.9.0)
+## State (2026-12-26, v1.9.1)
 - Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
 - Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon of 2026-12-23 (no eye, melted teeth, two horns, blue back). The dragon of 2026-12-24 replaces it: `references/animal.md`.
 - Pixal3D: a statue (9/10) and an animated warrior (9/10). Not tried yet on an accepted animal: only one promising test of the dragon.

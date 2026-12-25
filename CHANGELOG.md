@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.9.1 (2026-12-26)
+Une image ou quatre : la règle est plus claire.
+- **Fruits et coffre : Hunyuan3D**, « mieux détaillé » selon l'auteur (choix fait en connaissant les noms, fruits retouchés à la main).
+- **Quatre images pour un visage qu'on voit aussi de côté ou de dos** (lune, masque, buste). Sur la lune de l'auteur, une image donnait un dos creux et des trous dans la bouche ; quatre images donnent un dos plein et un vrai profil. Un seul objet, une seule graine.
+- **Les trois autres vues sont dessinées par Gemini** (choix de l'auteur), FLUX 3 si son quota est vide et que l'utilisateur est d'accord.
+- **Vérifier chaque vue de côté** : une corne qui part sur le côté de face doit partir vers l'arrière ou vers nous de profil, sinon elle risque de sortir en double. La réparation est décrite dans `references/pixal3d.md`.
+
 ## v1.9.0 (2026-12-25)
 Une nouvelle règle pour choisir le générateur 3D, votée à l'aveugle.
 - **Pixal3D en premier** (personnages, plantes, meubles, morceaux fins), **Hunyuan3D pour les armes simples et les animaux ronds et compacts.** Test : 12 images, deux tirages, 24 choix de l'auteur sans savoir quelle IA avait fait quoi. Pixal3D 13, Hunyuan3D 7, pareil 4, et jamais de contradiction entre les deux tirages. Cela remplace « Hunyuan3D pour les bords droits », qui ne reposait que sur un coffre. C'est une tendance, pas une preuve : un seul juge, trois objets par catégorie.
