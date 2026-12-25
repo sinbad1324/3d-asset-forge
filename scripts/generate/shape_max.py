@@ -25,6 +25,7 @@ for s in (seed, seed+1, seed+2):
     print('PREVIEW seed', s, 'FLOOR DISC' if bad else 'ok', why, '%.0f s' % (time.time()-t), flush=True)
     if not bad or 'round-base' in sys.argv[4:]: break      # a pedestal IS a disc: asked on purpose, the result must be looked at
 else: sys.exit('three seeds in a row gave a floor: change the image (no ground shadow, whole object, plain background)')
+import gc; pipe.model = pipe.conditioner = None; gc.collect(); torch.cuda.empty_cache()      # only the vae is needed from here; kept on a full card, they made Windows push the graphics of the other programs into the memory of the PC (peaks of 7 GB)
 with torch.inference_mode(): mesh = decode(latents, 768)
 mesh.export(out)
 print('SHAPE', json.dumps(dict(faces=len(mesh.faces), seed=s, sec=round(time.time()-t), peak_torch_gb=round(torch.cuda.max_memory_allocated()/2**30,2))), flush=True)

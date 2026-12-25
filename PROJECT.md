@@ -44,7 +44,7 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 ## Decisions already taken: do not reopen without a new fact
 | Decision | Why |
 |---|---|
-| **Pixal3D for organic shapes, Hunyuan3D for hard edges** | same statue with both: 9/10 against 8/10; same chest with both: Hunyuan3D straighter and clearer (2026-12-24, one object each) |
+| **Pixal3D first; Hunyuan3D for simple weapons and round compact animals** | blind test with the author, 24 choices on 12 objects: 13 to 7, 4 equal (2026-12-25). It replaces "Hunyuan3D for hard edges", which rested on one chest. A tendency, not a proof: `references/pixal3d.md` |
 | Hunyuan3D 2.1, not TRELLIS.2 alone | compared on an ant, a chest and a knight; chosen by the author |
 | Pictures: FLUX 3 first, then Z-Image at 0.30 | compared on the head, the leg and the horn of the dragon; the author found FLUX 3 better for the body and Z-Image for the relief, together they keep both |
 | Part by part, head always apart | in one block, faces, hands and teeth come out melted |
@@ -58,7 +58,7 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 | One GPU tool at a time | 16 GB are full with one |
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
-## State (2026-12-24, v1.8.0)
+## State (2026-12-25, v1.9.0)
 - Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
 - Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon of 2026-12-23 (no eye, melted teeth, two horns, blue back). The dragon of 2026-12-24 replaces it: `references/animal.md`.
 - Pixal3D: a statue (9/10) and an animated warrior (9/10). Not tried yet on an accepted animal: only one promising test of the dragon.

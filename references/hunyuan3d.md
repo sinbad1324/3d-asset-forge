@@ -1,6 +1,6 @@
-# Hunyuan3D 2.1: how to get good models (generator of hard-edged objects)
+# Hunyuan3D 2.1: how to get good models (simple weapons, compact animals)
 
-**Since 2026-12-24 characters and organic shapes go to Pixal3D: `pixal3d.md`.** Use this one for objects with straight hard edges (chest, crate, furniture), for a part that Pixal3D misses twice, or when Pixal3D is not installed. The advice on cutting into parts holds for both. Installed at `~/Documents/hunyuan3d`, RTX 5070 Ti 16 GB.
+**Pixal3D is the first choice: `pixal3d.md`, table "Which generator for what" (blind test of 2026-12-25).** Use this one for simple weapons (axe, sword), round compact animals (turtle, owl), an object with straight metal bands like a chest, for a part that Pixal3D misses twice, or when Pixal3D is not installed. The advice on cutting into parts holds for both. Installed at `~/Documents/hunyuan3d`, RTX 5070 Ti 16 GB.
 
 ## Golden rule: part by part, then assemble
 Each generation has a fixed budget, whatever the settings:

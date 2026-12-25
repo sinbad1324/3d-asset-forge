@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.9.0 (2026-12-25)
+Une nouvelle règle pour choisir le générateur 3D, votée à l'aveugle.
+- **Pixal3D en premier** (personnages, plantes, meubles, morceaux fins), **Hunyuan3D pour les armes simples et les animaux ronds et compacts.** Test : 12 images, deux tirages, 24 choix de l'auteur sans savoir quelle IA avait fait quoi. Pixal3D 13, Hunyuan3D 7, pareil 4, et jamais de contradiction entre les deux tirages. Cela remplace « Hunyuan3D pour les bords droits », qui ne reposait que sur un coffre. C'est une tendance, pas une preuve : un seul juge, trois objets par catégorie.
+- **Objet important ou doute : faire les deux et choisir à l'aveugle.** La méthode est dans `references/pixal3d.md`.
+- **Une autre IA ne vote pas à la place de l'utilisateur** : Gemini n'était d'accord que sur 4 des 14 choix clairs hors plantes.
+- **Mémoire de Hunyuan3D** : le modèle de dessin est libéré avant le décodage, il ne servait plus. Mesuré sur le même objet : 20 Go réservés au lieu de 34, carte graphique à 6 Go au lieu de 14, même vitesse. Avant, un pic de mémoire arrêtait le calcul quand Roblox Studio était ouvert.
+
 ## v1.8.0 (2026-12-24)
 Un deuxième générateur 3D, et une règle pour choisir entre les deux.
 - **Pixal3D pour les personnages et les formes organiques, Hunyuan3D pour les objets à bords droits.** Même coffre fait avec les deux : bandes plus droites et rivets plus nets avec Hunyuan3D. Même statue faite avec les deux : 9/10 contre 8/10 selon l'auteur. Puis un guerrier complet, assemblé, repeint et animé : 9/10. Guide : `references/pixal3d.md` (une ou quatre images, ce qu'il rate, erreurs déjà faites).

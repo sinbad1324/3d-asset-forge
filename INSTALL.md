@@ -7,8 +7,8 @@ Tried on ONE PC: Windows 11, RTX 5070 Ti (16 GB), 64 GB of memory, 32 threads. N
 |---|---|---|---|
 | 1 | Git, Python 3.10 or newer, uv, Visual Studio 2022 with "Desktop development with C++", Blender 5.2 | about 10 GB | everything |
 | 2 | This skill | small | everything |
-| 3 | Hunyuan3D 2.1 with its models | about 25 GB | generating hard-edged objects; its Python also runs several scripts of the skill |
-| 3b | Pixal3D | 26 GB of models, 5 GB of packages | generating characters and organic shapes |
+| 3 | Hunyuan3D 2.1 with its models | about 25 GB | generating simple weapons and compact animals; its Python also runs several scripts of the skill |
+| 3b | Pixal3D | 26 GB of models, 5 GB of packages | generating everything else (first choice) |
 | 4 | UniRig | 10 GB, 13 on the disk | animals, arms of humanoids |
 | 5 | Kimodo | about 25 GB | movements of humanoids |
 | 6 | P3-SAM | about 7 GB | insects in rigid pieces |

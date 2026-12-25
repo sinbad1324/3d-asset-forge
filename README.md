@@ -6,7 +6,7 @@ Skill Claude Code qui transforme une demande (texte, photo, croquis, maillage) e
 
 - **Claude** : chef. Plan de découpe, assemblage, rig, couleurs, vérification.
 - **Gemini** (`agy`) : images de référence, **avis obligatoire à chaque étape** (`references/ask-agy.md`), secours sur le rig.
-- **Pixal3D** (personnages, formes organiques) et **Hunyuan3D 2.1** (objets à bords droits : coffre, caisse, meuble) : génération **partie par partie**, puis assemblage dans Blender (`references/pixal3d.md`).
+- **Pixal3D** (premier choix : personnages, plantes, meubles, morceaux fins) et **Hunyuan3D 2.1** (armes simples, animaux compacts) : génération **partie par partie**, puis assemblage dans Blender (`references/pixal3d.md`).
 - **UniRig** : squelette automatique des animaux, bras des humanoïdes (`references/unirig.md`).
 - **Kimodo** : animation des humanoïdes.
 

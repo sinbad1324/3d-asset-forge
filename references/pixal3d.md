@@ -1,4 +1,4 @@
-# Pixal3D: the first choice for organic shapes
+# Pixal3D: the first choice, except simple weapons and compact animals
 
 Pixal3D (Tencent ARC, built on TRELLIS.2) in a private ComfyUI, on the user's card. Chosen by the author on 2026-12-24: the same Buddha statue made with both tools, 8/10 with Hunyuan3D, **9/10 with Pixal3D**; then a warrior with a spear and drums, 9/10 animated.
 **Licence**: MIT, but the author's page of the model also says "not allowed in the EU". Tell the user before installing; they decide. Hunyuan3D has the same kind of limit.
@@ -6,10 +6,19 @@ Pixal3D (Tencent ARC, built on TRELLIS.2) in a private ComfyUI, on the user's ca
 ## Which generator for what
 | Subject | Generator |
 |---|---|
-| Character, face, hand, statue, cloth, organic shape | **Pixal3D** |
-| Object with straight hard edges: chest, crate, furniture, door | **Hunyuan3D** (`hunyuan3d.md`) |
+| Character, face, hand, statue, cloth | **Pixal3D** |
+| Plant, tree, mushroom, foliage | **Pixal3D** (6 votes to 0) |
+| Furniture | **Pixal3D** first (3 to 0, 3 equal). Exception seen: a chest with straight metal bands was better with Hunyuan3D |
+| Object with thin parts: leaves, strings, branches | **Pixal3D** |
+| Simple weapon: axe, sword | **Hunyuan3D** (`hunyuan3d.md`; 3 to 0, 1 equal). Not a crossbow: Pixal3D, 2 to 0 |
+| Round, compact animal: turtle, owl | **Hunyuan3D** (4 to 0). Slender animal with a tail, fox: Pixal3D, 2 to 0 |
 | Perfectly round or turned: drum, wheel, ring | script in Blender |
-The chest (2026-12-24): same picture, one draw each, 40,000 triangles each. Hunyuan3D gave straight bands and clear rivets; Pixal3D wavy bands and dark rivets, but a cleaner lock and hinges at the back. The author had always liked the first one. **One object only for hard edges: when it matters, make both and let the user choose.**
+| Important object, or a doubt | make BOTH, blind choice by the user (below) |
+**Where it comes from**: blind test with the author, 2026-12-25: 12 pictures, two draws, both generators, 24 choices without the names. Pixal3D 13, Hunyuan3D 7, equal 4. The two draws of an object never contradicted each other. It is a tendency, not a proof: one judge, three objects per category, and counted by object it is 8 to 4, which can come from chance (p = 0.39). The lines on animals, weapons and thin parts rest on one or two objects each (thin parts: the bonsai and the crossbow).
+**What the author says**: "more natural", "more realistic", nearly always for Pixal3D. Complaints: 28 for Hunyuan3D, 25 for Pixal3D, so neither is clean. Worst failures, Hunyuan3D: the leaves of a bonsai became large flat sheets, in both draws (cause not looked for), and a crossbow.
+
+**Blind choice, how**: same picture, same settings, no retouch. Hunyuan3D puts the object upright and Pixal3D keeps the angle of the photo, which gives them away: align the pair first (rotation and size; on the base only when the top of one is broken). Same light, same views, sides drawn at random, key kept out of the page. Ask which one and what bothers them; reveal after the last vote.
+**Another AI cannot vote for the user**: Gemini, blind on the same pairs, agreed on the 6 plants but on only 4 of the other 14 clear choices. Use it to find defects and crooked pairs, not to choose the nicest.
 A part missed twice by one: try the other.
 
 ## Commands
