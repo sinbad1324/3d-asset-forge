@@ -9,7 +9,7 @@ Goal: faithful to the pictures, right proportions, clean geometry, parts separat
 | 1 | Receive the pictures | open every one at full size | you can name the side each one shows |
 | 2 | Analyse the subject | section A | the analysis is written down |
 | 3 | List its parts | detail inventory, `part-by-part.md` step 1; group the parts that repeat | no visible detail is missing from the list; each group has its number of copies |
-| 4 | One piece or several? | section B | agy reviewed the plan; more than 3 parts: the user has seen the list and the GPU time |
+| 4 | One piece or several? | section B | agy wrote the plan, the chef and Codex checked it; more than 3 parts: the user has seen the list and the GPU time |
 | 5 | Cut out the picture of each part | the view that shows it best | the whole part is inside |
 | 6 | Each picture restored (`images.md`) | section C | Claude compared it with the original AND **the user accepted it** |
 | 7 | Hunyuan3D, one part at a time | `hunyuan3d.md` | |

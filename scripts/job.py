@@ -9,12 +9,12 @@ import datetime, glob, os, re, sys
 STEPS = [('Brief: object, route, target, budget, animations', 'the brief, as a note', 'references/routes.md'),
  ('Every picture opened at full size, analysis written', 'proportions, hidden sides, what must move', 'references/reconstruction.md, A'),
  ('List of the parts: head apart, repeated parts grouped, flat parts marked', 'the list with the number of copies', 'references/part-by-part.md'),
- ('Cutting plan reviewed by agy; more than 3 parts: shown to the user', 'what agy said', 'references/ask-agy.md'),
+ ('Cutting plan WRITTEN by agy, checked by the chef and Codex; more than 3 parts: shown to the user', 'the plan of agy, what Codex said, what was changed', 'references/part-by-part.md, "Who plans, who joins, who checks"'),
  ('Picture of each part: restored by Gemini, or prompts given to the user', 'the files, neutral light, no coloured reflection; the user makes them? another AI still looks at them', 'references/reconstruction.md, C'),
  ('THE USER accepted the pictures', 'their own words, or "they sent the pictures themselves"', 'SKILL.md, RULE 2 line 8'),
  ('Parts generated one at a time, flat parts cut out', 'the files', 'references/hunyuan3d.md'),
  ('Each part checked from five sides next to its picture, agy asked', 'the sheets of qa/views.py, what agy said', 'references/reconstruction.md, D'),
- ('Assembled', 'the file', 'references/part-by-part.md, step 5'),
+ ('Assembled: joins WRITTEN by agy, checked by the chef and Codex', 'the file, close-ups of each join, what Codex said', 'references/part-by-part.md, "Who plans, who joins, who checks" and step 5'),
  ('Coloured, never white; colours compared with the picture', 'the textured render', 'references/coloring.md (the generator paints the parts; the retouch scripts, and a mesh that came without colours, need the skeleton: skip this step with that reason, colour after step 12 and before 13)'),
  ('Whole model compared with the ORIGINAL picture', 'the sheet and the list of what is NOT faithful', 'references/reconstruction.md, E'),
  ('Rig, tried in several poses', 'numbers and pictures', 'references/rigging.md, references/unirig.md'),
@@ -27,7 +27,8 @@ STEPS = [('Brief: object, route, target, budget, animations', 'the brief, as a n
 sys.stdout.reconfigure(encoding='utf8')
 def read(d): return open(os.path.join(d, 'JOB.md'), encoding='utf8').read()
 def write(d, s): open(os.path.join(d, 'JOB.md'), 'w', encoding='utf8', newline='\n').write(s)
-ASK = {4, 5, 8, 11, 12, 14, 16}      # checkpoints: another AI is asked, its name and its words are the proof (references/ask-agy.md)
+ASK = {4, 5, 8, 9, 11, 12, 14, 16}      # checkpoints: another AI is asked, its name and its words are the proof (references/ask-agy.md)
+CHECK = {4, 9}      # agy writes the plan and the joins: the proof names the one who checked them
 def put(s, pattern, text):      # one line of the notebook; a notebook changed by hand is never damaged in silence
     s, n = re.subn(pattern, lambda m: text(m[0]), s, count=1, flags=re.M)
     if not n: sys.exit('JOB.md was changed by hand: "## Steps" or the line of this step is missing, put it back')
@@ -37,7 +38,7 @@ def exists(why, end, d):        # "see final model.glb": the name may hold space
 def opened(s): return [int(x) for x in re.findall(r'^- \[ \] (\d+)\.', s, re.M)]
 def show(d):
     s = read(d); o = opened(s); print(s.split('\n## Steps')[0].strip(), f'\n{len(STEPS)-len(o)} of {len(STEPS)} steps behind us.')
-    if o: t, proof, where = STEPS[o[0]-1]; print(f'NEXT {o[0]}. {t}\n  proof: {proof}{" + ANOTHER AI ASKED: its name and what it said" if o[0] in ASK else ""}\n  read:  {where}')
+    if o: t, proof, where = STEPS[o[0]-1]; print(f'NEXT {o[0]}. {t}\n  proof: {proof}{" + ANOTHER AI ASKED: its name and what it said" if o[0] in ASK else ""}{" (the checker: Codex, else a sub-agent)" if o[0] in CHECK else ""}\n  read:  {where}')
     else: print('FINISHED')
 def main(a):
     if not a or a[0] not in ('new', 'next', 'done', 'skip', 'note', 'list'): sys.exit(__doc__)
@@ -61,6 +62,7 @@ def main(a):
         if a[0] == 'skip' and n == 16: sys.exit('RULE 2 is never skipped')
         if len(why) < 8: sys.exit(f'a proof is needed: {STEPS[n-1][1]}' if a[0] == 'done' else 'say why')
         if a[0] == 'done' and n in ASK and not re.search(r'agy|gemini|neon|carbon|codex|gpt|asked claude|sub-?agent', why, re.I): sys.exit('another AI must be asked here (agy, else "Codex", "asked Claude" or a "sub-agent" with a fresh context): write its name and what it said')
+        if a[0] == 'done' and n in CHECK and not re.search(r'codex|gpt|asked claude|sub-?agent', why, re.I): sys.exit('agy wrote it, who checked it? Codex (else a "sub-agent" with a fresh context): write its name and what it said')
         lost = [m[0] for m in re.finditer(r'[^\s,;"\'`\[\]*]+\.(?:glb|png|jpg|json|fbx|html)\b', why) if '://' not in m[0] and not exists(why, m.end(), d)]
         if lost and a[0] == 'done': sys.exit(f'file not found: {lost[0]} (a file that does not exist yet: write its name without the ending)')
         write(d, put(s, rf'^- \[ \] {n}\. .*$', lambda m: m.replace('[ ]', '[x]', 1)+f'\n  - {now}, {"proof" if a[0] == "done" else "SKIPPED"}: {why}'))

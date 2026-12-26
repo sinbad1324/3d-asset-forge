@@ -13,7 +13,8 @@ For any AI or person who continues this project without having seen the conversa
 | Blender 5.2, without window | assembly, skeleton, animation, checks, export | |
 | UniRig | skeleton of animals, arms of humanoids | insects, blocky characters |
 | Kimodo | human movements | animals |
-| Gemini (`agy`), Codex for pictures | the critics at every checkpoint; Gemini makes pictures when the two above are missing | deciding alone |
+| Gemini (`agy`) | writes the cutting plan and the joins of the limbs; critic at every checkpoint; makes the side views, and pictures when the two above are missing | deciding alone |
+| Codex | checks the plan and the joins with the chef; second critic of the pictures | designing, counting |
 
 ## How to work, every time
 1. First time on this PC: `python scripts/doctor.py`. Something missing: `INSTALL.md`.
@@ -58,10 +59,11 @@ Scripts: usage in the first lines of each one. `scripts/images`, `generate`, `as
 | One GPU tool at a time | 16 GB are full with one |
 | Limits of the checks are never widened to pass | otherwise they prove nothing |
 
-## State (2026-12-26, v1.9.1)
+## State (2026-12-26, v1.10.0)
 - Works: knight and fighter (5 animations each), ant, mantis, dragonfly, spider; walks of giraffe, leopard, dragon, toucan (feet right, body still stiff: To do 5); feathers, folded wings and flight of the toucan.
 - Quick tests in one block, NOT good models: leopard (no eyes, melted whiskers), dragon of 2026-12-23 (no eye, melted teeth, two horns, blue back). The dragon of 2026-12-24 replaces it: `references/animal.md`.
 - Pixal3D: a statue (9/10) and an animated warrior (9/10). Not tried yet on an accepted animal: only one promising test of the dragon.
+- New roles of v1.10.0 (Gemini writes the cutting plan and the joins, Claude and Codex check): written and in `job.py`, not used yet on a real model.
 - Not tried by anyone else yet: `scripts/hunyuan3d/install.sh` was run in a fresh folder on the author's PC, with the packages and models already there; a PC without anything was never tried.
 - Licence: MIT, chosen by the author on 2026-12-23 (`LICENSE`). Code of others, and the tools that keep their own licence: `THIRD_PARTY.md`. Adding code of someone else: check its licence and add it there first.
 - Giraffe and toucan are example models of UniRig; the first pictures of the leopard and the dragon are examples of Hunyuan3D.

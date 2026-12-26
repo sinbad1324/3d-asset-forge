@@ -84,7 +84,10 @@ def notebook():       # the job notebook keeps the order, asks for proofs, and a
     d = W+'/notebook/dragon'; shutil.rmtree(W+'/notebook', ignore_errors=True); j = lambda *a, **k: sh(sys.executable, K+'/job.py', *a, **k); j('new', d, 'a dragon\n## Steps\n- [x] 1. trap', want=['0 of 18', 'NEXT 1.']); j('done', d, '3', 'the list of the parts', code=1, want=['step 1 comes first']); j('done', d, '1', 'ok', code=1, want=['a proof is needed']); j('done', d, '1', 'see lost.png', code=1, want=['file not found'])
     j('note', d, 'seed', '1', 'is', 'good'); j('done', d, '1.', 'the brief is written', code=1, want=['the step is a number']); j('next', W+'/notebook', code=1, want=['no JOB.md']); open(d+'/my final dragon.glb', 'w').close(); j('done', d, '1', 'see `my final dragon.glb`, as SKILL.md says', want=['NEXT 2.']); j('skip', d, '2', 'text only, no picture', want=['seed 1 is good', 'NEXT 3.']); j('list', W+'/notebook', want=['dragon', 'next: 3']); j('new', d, 'again', code=1, want=['exists already']); x = W+'/notebook/x'; j('new', x, 'x'); open(x+'/JOB.md', 'w').write('- [ ] 1. a step\n'); j('note', x, 'a note', code=1, want=['changed by hand']); shutil.rmtree(x)
     j('done', d, '3', 'head, body, claw x20'); j('done', d, '4', 'the plan looks good to me', code=1, want=['another AI must be asked here'])
-    for i in range(4, 16): j('done', d, str(i), 'agy said: proof number '+str(i))
+    for i in range(4, 16):
+        if i == 9: j('done', d, '9', 'the limbs hold well', code=1, want=['another AI must be asked here'])
+        if i in (4, 9): j('done', d, str(i), 'agy said: all good', code=1, want=['who checked it?'])
+        j('done', d, str(i), ('Codex checked, ' if i in (4, 9) else '')+'agy said: proof number '+str(i))
     j('skip', d, '16', 'no time for that', code=1, want=['never skipped']); [j('done', d, i, 'asked Claude: **my final dragon.glb** is good') for i in ('16', '17', '18')]
     j('next', d, want=['FINISHED']); j('list', W+'/notebook', want=['no unfinished job']); return 'order kept, proof and advice of another AI required, job found again'
 def bad_walk():      # what must be REFUSED

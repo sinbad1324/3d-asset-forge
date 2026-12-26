@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.10.0 (2026-12-26)
+Gemini découpe et soude, Claude et Codex vérifient.
+- **Gemini écrit le plan de découpe et soude les membres ; Claude vérifie avec Codex** (choix de l'auteur, qui le trouve meilleur sur ces deux points ; pas de test mesuré). Méthode et demandes prêtes à copier : `references/part-by-part.md` et `references/ask-agy.md`.
+- `job.py` refuse de cocher l'assemblage si aucune autre IA n'est nommée.
+
 ## v1.9.1 (2026-12-26)
 Une image ou quatre : la règle est plus claire.
 - **Fruits et coffre : Hunyuan3D**, « mieux détaillé » selon l'auteur (choix fait en connaissant les noms, fruits retouchés à la main).

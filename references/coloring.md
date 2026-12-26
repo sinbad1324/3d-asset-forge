@@ -1,6 +1,6 @@
 # Colouring the rigged model
 
-Load first: `atlas-3d-texturing`. Consult agy Neon (high) on colour and roughness after each pass; if still wrong after 2 passes, agy returns a corrected colouring script as text, Claude saves and runs it.
+Load first: `atlas-3d-texturing`. Consult agy Neon (medium) on colour and roughness after each pass; if still wrong after 2 passes, agy returns a corrected colouring script as text, Claude saves and runs it.
 
 ## Method (scripts in `scripts/color/`)
 1. `blender -b rigged.blend --python retouch_dump.py -- DIR`: UV triangles labelled by region (abdomen, cephalothorax, legs) plus the PBR maps. A vertex within the leg radius of a leg bone counts as leg; any leg vertex makes the whole triangle a leg.

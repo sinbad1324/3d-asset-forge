@@ -15,10 +15,10 @@ The user insisted on this several times (Claude "asks for very little advice"). 
 ## The checkpoints
 | # | When | Send | Ask |
 |---|---|---|---|
-| 1 | Cutting plan, before any generation | reference, detail inventory, list of parts | What is missing? Which parts should be cut further, merged, or modelled in Blender? |
+| 1 | Cutting plan, before any generation: **agy WRITES it, Codex checks it** | reference, detail inventory, steps 2 and 3 of `part-by-part.md` | agy: write the plan. Codex: what is missing? What should be cut further, merged, or modelled in Blender? |
 | 2 | Each part image, restored or redrawn, before using the GPU | reference, crop, new image | Differences in silhouette, length, proportions, hidden details? OK for a generator? |
 | 3 | Each generated part | `qa/views.py` sheet (five sides, colour and clay, with the pictures) + close-ups | List of `reconstruction.md` section D: what is wrong, missing or invented? Regenerate or fix in Blender? |
-| 4 | Assembly | `views.py` of the whole; same angle as the reference, front, 3/4, back, close-ups of head, torso, hands, feet | List the 8 most visible differences, worst first, with a fix for each |
+| 4 | Assembly: **agy WRITES the joins, Codex checks them** (prompts below); then the whole | `views.py` of the whole; same angle as the reference, front, 3/4, back, close-ups of head, torso, hands, feet | List the 8 most visible differences, worst first, with a fix for each |
 | 5 | Profile JSON, before rigging | measurements + JSON | Wrong pivots? Parts that will tear or poke through? |
 | 6 | Rig | `stretch_test.py` numbers and pose pictures, FACE close-ups | Which joints fail, and which weights to change? |
 | 7 | Animation | frames from 3 angles, animated face close-ups, `check_walk.py` numbers | What looks unnatural or deformed compared with the reference? |
@@ -34,6 +34,12 @@ Method taken from `dream-loop` (achimala, MIT; also installed as a skill, for ga
 - The list of gaps matters more than the mark: the same ones came back in every run (fused fingers, stocky body, jagged colour at the armholes).
 - **Stall rule: no gain of a full point in 2 rounds, or a gap you worked on is still named after 2 tries = stop retouching and change the method** (generate that part again, cut it out, model it by hand). Gaps you have not touched yet do not count.
 
+## The two jobs of agy: plan and joins
+Its role by the author's order (2026-12-26); what to give and what to check: `part-by-part.md`, "Who plans, who joins, who checks".
+- **agy, plan**: "Do not write files and do not run commands; answer in text. reference.png is the object to rebuild in 3D, part by part. Inventory: <...>. Rules: <steps 2 and 3>. Write the cutting plan as a table: part | route A/B/C/D | copies or mirror | joint hidden in | sinks into its neighbour by | size as a fraction of the total height | why."
+- **agy, joins**: "Do not write files and do not run commands; return ONE complete Blender 5.2 Python script. Inputs: <GLB files>, output as last argument. Axes and units: <...>. Measures of each part and of the place that receives it: <box, axis, centre and radius of the open edge>. Helpers you may call: <attach_head.py, split_coat.py, ...>. Keep every part a separate named object. Join <part> to <body>: trim only what is hidden inside the join, no gap, no step, no double skin, same colour across the seam <moving part: enough overlap to stay closed when the limb bends by <angle>>. Do not touch the rest of the mesh. Then say what you could not know."
+- **Codex, check**: the `codex exec` line below, with "Look for: gap, step, double skin, part poking through, wrong side, wrong size, colour that changes at the seam" (plan: "missing detail, useless cut, joint in plain sight, part that must be copied, cut across bare skin, leg or tail of an animal cut off, head not apart"). "For each: where, how sure. Write NOTHING FOUND if so."
+
 ## Ready-to-copy call
 Copy the pictures to `C:/Users/Public/3d_staging/review/` first (no personal data in names or text), then launch the `agy-rescue` agent in the background:
 > Second opinion, read-only, `--model gemini-4-neon-medium`. Run agy from the staging folder with `--add-dir`. No permission bypass, no personal information. Return the answer in full. Prompt for agy: "Do not write files and do not run shell commands; look at the images and answer in text. reference.png is the target. <file> shows <what, which angle>. Numbers: <...>. Question: <from the table>. Order by how much a viewer would notice. For each point: where, what is wrong, the most practical fix. Say what you cannot judge from these images."
@@ -42,4 +48,4 @@ Always `gemini-4-neon-medium`; `agy-lead` (`gemini-4-carbon-medium`) when agy it
 **Codex is the second critic of the pictures** (the author's order, 2026-12-24: local AIs make them, Gemini and Codex judge them). From the staging folder, one enlarged part next to the reference rather than a sheet of eight, 1 to 2 minutes:
 `printf '%s' "<the same question>, only what you really see, do not run commands, do not write files" | codex exec -s read-only --skip-git-repo-check --color never -i picture.jpg -`
 First try, with one sheet of seven parts: right about a thigh too thick and light painted from the upper left; wrong about the toes (it counted 4 and 5, there are 3 and 4) and the ring of the horn, which is on the photo. **It said REDO to all seven, and so did Gemini to its eight: a verdict is not a proof.** Count and compare on the photo, keep what is true.
-Codex may read a new script once (read-only, "real bugs only, max 10"): on the rig scripts it found useful missing input checks in 70 s. Apart from pictures, it never gets design or diagnosis work.
+Codex may read a new script once (read-only, "real bugs only, max 10"): on the rig scripts it found useful missing input checks in 70 s. Apart from pictures and the check of the plan and joins of agy, it never gets design or diagnosis work.

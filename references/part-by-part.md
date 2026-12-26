@@ -6,6 +6,20 @@ The whole method, from the pictures to the export, is in `reconstruction.md` (th
 
 Status: VALIDATED on one knight, static model only: head swap (2026-12-21), then 5 more generated parts + modelled accessories (2026-12-22). Rigged and walking since 2026-12-22: full story in `case-knight.md`. Head alone at max settings (515 s shape + 404 s texture) gave sculpted eyes, lids, lips, ears and hair strands; in one piece both Hunyuan3D and TRELLIS.2 failed the face.
 
+## Who plans, who joins, who checks
+The author's order (2026-12-26): **agy cuts and joins better than Claude; Claude checks with Codex.** Their judgement on their own models, not a measured test. agy cannot open Blender and does not know the rules of this folder: give it the facts.
+| | agy Neon medium writes | Claude, then Codex, check |
+|---|---|---|
+| **Cutting plan** (step 4 of `job.py`) | from the pictures, the detail inventory and steps 2 and 3 below: parts, route A/B/C/D, copies and mirrors, where each joint hides, how far it goes in, size as a fraction of the height | nothing of the inventory missing; no cut across bare skin; **legs and tail of an animal never cut off, head always apart** (`animal.md`); repeated parts made once |
+| **Joins** (step 9) | a Blender script: place, turn, scale, trim, sink each part into its neighbour, close or cover the seam | Claude reads it, runs it on COPIES, renders each join close: front, back, both sides (static model: straight only; model that moves: bent too, once the rig exists, step 12). Gap, step, double skin, part poking through, colour that changes at the seam |
+
+1. Give agy numbers, not only pictures: for each part its box, its axis, the centre and radius of its open edge, and the same for the place that receives it; axes and units; which helpers exist (`attach_head.py`, `split_coat.py`, those of `build_knight.py`). Ask for a complete script that runs, inputs and output as arguments.
+2. agy answers in text; Claude saves the script and runs it. No permission bypass.
+3. Codex gets the same pictures and the plan, or the close-ups of the joins, and is not told what Claude thinks. Prompts: `ask-agy.md`.
+4. A true defect goes back to agy with the picture and the number. Plan or join refused twice: `agy-lead`, then Claude, and the user is told.
+5. Codex missing: a sub-agent with a fresh context, and the user is told. agy out of quota: Claude does it, Codex checks, and the user is told BEFORE.
+A plan that Codex and Claude accept is still shown to the user when it has more than 3 parts.
+
 ## Why
 The image-to-3D model has a fixed detail budget per image, texture is capped at 512 px per view on this PC, and the texture stage cuts EVERY generation to 40,000 faces. N parts = N budgets. A part that is small in the image gets almost nothing, and higher settings do not fix it. Knight at max settings: body good, but the head (about 1/8 of the image height) had no sculpted eyes or mouth, mismatched painted eyes, skin colour bleeding onto the hair. The texture stage also remeshed 800k vertices down to 26k (about 3.8k for the head).
 
@@ -53,7 +67,7 @@ Proven on a toucan (2026-12-23): 3 pictures of the user -> 169 feathers (94 long
 - One rigid set of weights per feather, taken at its root. The feathers of the hand go on different fingers according to their angle: without that the wing cannot fold, the fan stays open and sticks up.
 - Two pale traps when cutting out: the cream shaft looks like the grey background (separate them by hue, not by brightness), and filling every hole also fills the real slits.
 (Mirroring of solid parts is proven on the knight.)
-Consult agy (Neon medium) on the plan with the reference image, then show the user the part list and the GPU time before launching more than 3 parts.
+agy writes the plan, Claude and Codex check it (top of this file), then show the user the part list and the GPU time before launching more than 3 parts.
 
 | Object | Usual cuts | Joints hide in |
 |---|---|---|
@@ -76,7 +90,7 @@ Parts can come out of the generator tilted or turned (three-quarter image): meas
 ## Step 5: generate, assemble, check
 1. Scale and position come from the proportions measured on the pictures (table of `reconstruction.md`, section B). A whole-object generation first is only a MANNEQUIN, never the result: make one when no profile picture shows the depth of each part, or when large plain zones (trousers, boots) can be kept from it.
 2. Parts at max settings, one at a time on the GPU, core first, then outwards. Check each part (textured AND clay, five sides: `qa/views.py`) before starting the next.
-3. Assemble in Blender: place each part from the table, or on the same part of the mannequin (then cut that one away inside the hiding place); let the new part go slightly inside its neighbour. Keep separate named objects. Accessories sit slightly off the surface.
+3. Assemble in Blender with the script written by agy (top of this file): place each part from the table, or on the same part of the mannequin (then cut that one away inside the hiding place); let the new part go slightly inside its neighbour. Keep separate named objects. Accessories sit slightly off the surface.
 4. Match colours at every joint (`coloring.md`).
 5. Go through the inventory line by line on close-ups: front, both 3/4, back, for EACH zone (head, torso, hands, belt, feet), next to the reference image. Never conclude "good" from a full-body render.
 6. Rig: rigid parts 100% on one bone; blend only soft joints (neck, elbows, waist). Triangle budget = sum of all parts.
