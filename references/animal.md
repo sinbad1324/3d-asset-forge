@@ -63,6 +63,7 @@ Learnt on the ink dragon of 2027-01-01, accepted after two refusals of the joins
 | Join hidden with rows of hair | hiding is not joining | remove them once the real join is made |
 | Head grey, body black | two sources, two blacks | measure the median colour of the bare neck, give it to the body; halve the light greys of the hair |
 | Smooth neck, scaled body | two skins | one skin drawn by script, repeating without a seam, then **the skin of the body painted on the neck and the shoulders too**: for each point of their picture, distance behind the head and angle around the axis give the same place in the skin of the body. Scales and veins cross the join, which can no longer be seen. Same number of repeats on both, checked by an assert |
+| Veins that draw a mirror on the back | both flanks use the same half of the skin | no vein near the line of the back; the scales alone hide the mirror, the crest covers the line |
 | Legs planted like sticks | as thick at the top as at the knee | widen the top third (x1.55 across, x2 along the body) and sink it in the flank |
 | Angular bends, fake "cap" behind the head | the path turned tighter than the body is wide, with hidden corners (a `max` or a `clip` in its formula) | smooth formula, and a check: smallest radius of the path > 1.6 x radius of the body |
 | "The colours are not vivid enough" | gold darkened by shadow, pink veins | saturate only what is already coloured (gold, eyes, mouth), teeth and black untouched, a little light of its own on the gold |
