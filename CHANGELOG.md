@@ -1,5 +1,8 @@
 # Changelog
 
+## Non publié
+- **« Une image ou quatre ? » devient la règle 0**, tout en haut de `SKILL.md`, avec le tableau pour choisir. En cas de doute : quatre.
+
 ## v1.11.0 (2027-01-01)
 Une image ou quatre : la règle est maintenant imposée.
 - **`pixal.py` refuse de démarrer** sans `--views` (quatre images) ou `--one-picture "pourquoi une suffit"`. L'étape 5 de `job.py` demande ce choix pour chaque partie. La règle était écrite, mais rien n'obligeait à la suivre : la tête d'un dragon a été faite avec une image, et l'auteur a vu le défaut au cou.

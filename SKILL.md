@@ -7,6 +7,19 @@ description: General pipeline to turn any request (text, photo, sketch, existing
 
 Replaces `creature-3d-pipeline` and `insect-rigging-pipeline`. On the author's PC `scripts/smoke_test.py` runs the scripts of the routes (see "Pre-flight"), except the ones that need the GPU, `build_knight.py` and `swap_head.py`. **Humanoid job: read `references/case-knight.md` first. Animal: `references/animal.md`.**
 
+## RULE 0, BEFORE ANYTHING ELSE: one picture or four?
+**The user begged for this rule to be kept every time (2027-01-01).** For EACH part, before making its picture, decide the number, write it in the notebook (`job.py note`) and TELL the user which and why.
+| The part | Pictures |
+|---|---|
+| Head, body, whole character or animal, statue, mask, bust | **4** |
+| Anything seen from the side or from behind | **4** |
+| Anything whose join stays visible (neck, torso, tail): draw it WITH a stretch of what it is joined to | **4** |
+| Claw, hand, weapon, small part, leg whose root is sunk in the body | **1** |
+| Drum, wheel, ring, tube: made by script in Blender. Feather, leaf: cut out of its picture | none to generate |
+| You hesitate | **4** |
+
+Four = front, left, back, right: same object, same scale, same height (`--views left.png back.png right.png`, Pixal3D only: Hunyuan3D takes one). One = `--one-picture "why one is enough"`: a true reason, never words to get past the check. The result of one picture shows an invented back, a hole or a broken join: do not patch it, make the part again with four. Details: `references/pixal3d.md`.
+
 ## START HERE, every session
 0. First time on this PC: `python scripts/doctor.py`; something missing: `INSTALL.md`. Never worked on this project: `PROJECT.md` (state, decisions, what is next).
 1. `python scripts/job.py list`. An unfinished job? `job.py next <folder>`: read its notes, go on at that step.
@@ -41,7 +54,7 @@ Each line was learned because the USER saw the problem first. Make one todo per 
 | 9 | **They are on their phone**: one private page, updated at the SAME link, tested at phone size; say what changed and what is still bad | the link (no tool to publish: the path of the page) |
 | 10 | **A defect they report becomes an automatic check** that refuses the old version, and a line in `references/` | the new test in `smoke_test.py` |
 | 11 | **One animal, not a puzzle**: same palette, same scales, joints that flow. Assemble early, look at the whole before retouching a part | the whole at the angle of the picture, plus a view from behind (`references/animal.md`) |
-| 12 | **One picture or four: decided for EACH part, with the table of `references/pixal3d.md`, and told to the user before generating.** Head, body, statue, anything seen from the side or behind, anything whose join stays visible: FOUR. Claw, hand, weapon: one. Hunyuan3D takes one picture only: a part that needs four goes to Pixal3D. They caught it on the dragon (2027-01-01): "you never respect this rule" | `pixal.py` and step 5 of `job.py` refuse without it |
+| 12 | **RULE 0 was followed for every part** ("you never respect this rule", dragon of 2027-01-01) | the number of pictures and the reason of each part, in step 5 of `job.py`; `pixal.py` refuses without it |
 
 ## Roles
 | Who | Does |
