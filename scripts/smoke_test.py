@@ -87,7 +87,8 @@ def notebook():       # the job notebook keeps the order, asks for proofs, and a
     for i in range(4, 16):
         if i == 9: j('done', d, '9', 'the limbs hold well', code=1, want=['another AI must be asked here'])
         if i in (4, 9): j('done', d, str(i), 'agy said: all good', code=1, want=['who checked it?'])
-        j('done', d, str(i), ('Codex checked, ' if i in (4, 9) else '')+'agy said: proof number '+str(i))
+        if i == 5: j('done', d, '5', 'agy said: the pictures are good', code=1, want=['one picture or four?'])
+        j('done', d, str(i), ('Codex checked, ' if i in (4, 9) else 'head 4 pictures, claw 1 picture, ' if i == 5 else '')+'agy said: proof number '+str(i))
     j('skip', d, '16', 'no time for that', code=1, want=['never skipped']); [j('done', d, i, 'asked Claude: **my final dragon.glb** is good') for i in ('16', '17', '18')]
     j('next', d, want=['FINISHED']); j('list', W+'/notebook', want=['no unfinished job']); return 'order kept, proof and advice of another AI required, job found again'
 def bad_walk():      # what must be REFUSED
@@ -136,7 +137,7 @@ def animal():         # one body, head apart: accepted dragon made again, wrong 
     n = int(re.search(r'scales (\d+)', t)[1]); assert 4000 < n < 9000, n; assert not os.path.exists(d+'/bad.glb'); return f'{n} scales, 16 claws, head put on; no colours, wrong claws, wrong front and wrong cut refused'
 def pixal():          # both circuits complete, wrong calls refused, and a raw spear made light: right number of triangles, with its colours
     d = W+'/pixal'; os.makedirs(d, exist_ok=True); p, raw, o = f'{K}/pixal3d/pixal.py', M+'/susano/parts/raw_spear.glb', d+'/spear.glb'
-    sh(sys.executable, p, d+'/no.png', d+'/x.glb', code=1, want=['image not found']); sh(sys.executable, f'{K}/pixal3d/finish.py', d+'/no.glb', o, code=1, want=['not found'])
+    sh(sys.executable, p, d+'/no.png', d+'/x.glb', code=1, want=['image not found']); open(d+'/head.png', 'w').close(); sh(sys.executable, p, d+'/head.png', d+'/x.glb', code=1, want=['ONE PICTURE OR FOUR?']); sh(sys.executable, p, d+'/head.png', d+'/x.glb', '--one-picture', 'yes', code=1, want=['ONE PICTURE OR FOUR?']); sh(sys.executable, f'{K}/pixal3d/finish.py', d+'/no.glb', o, code=1, want=['not found'])
     with cf.ThreadPoolExecutor(2) as ex: a = [ex.submit(sh, sys.executable, p, '--check', want=['one picture 47 steps ok', 'four views 51 steps ok']), ex.submit(sh, sys.executable, f'{K}/pixal3d/finish.py', raw, o, '--triangles', '5000', out=[o])]; [x.result() for x in a]
     t = sh(BL, '-b', '--factory-startup', '--python-exit-code', '1', '--python-expr', f"import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath='{o}'); m = [x for x in bpy.data.objects if x.type == 'MESH']; print('GOT', sum(len(x.data.polygons) for x in m), len([i for i in bpy.data.images if i.size[0]]))", want=['GOT']); n, i = map(int, re.search(r'GOT (\d+) (\d+)', t).groups()); assert 1000 < n <= 6000 and i, (n, i)
     return f'two circuits ok, spear cleaned to {n} triangles with its colours, wrong files refused'

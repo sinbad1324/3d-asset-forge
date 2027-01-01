@@ -1,12 +1,15 @@
 """One picture, or four views, -> textured GLB with Pixal3D, without any window. Read references/pixal3d.md first.
-pixal.py front.png out.glb [--views left.png back.png right.png] [--seed N] [--shape-only] [--fine] [--voxels N] [--faces N] [--texture N]
+pixal.py front.png out.glb --views left.png back.png right.png | --one-picture "WHY one is enough" [--seed N] [--shape-only] [--fine] [--voxels N] [--faces N] [--texture N]
 pixal.py --check      builds both circuits without the card and says what is missing.
 Runs the official circuits of ComfyUI on a private server (127.0.0.1:8199), started and stopped here. Raw result: then finish.py."""
 import argparse, json, os, shutil, subprocess, sys, time, urllib.request as U
 D = os.path.abspath(os.environ.get('PIXAL3D_DIR', os.path.expanduser('~/Documents/pixal3d'))); C = os.path.join(D, 'ComfyUI'); URL = 'http://127.0.0.1:8199'
-p = argparse.ArgumentParser(); p.add_argument('image', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--check', action='store_true'); p.add_argument('--views', nargs=3, metavar=('LEFT', 'BACK', 'RIGHT'), help='three more pictures: camera on the left of the object (it looks to the left of the picture), behind, on its right; same object, same height as the front'); p.add_argument('--seed', type=int); p.add_argument('--faces', type=int); p.add_argument('--texture', type=int); p.add_argument('--shape-only', action='store_true'); p.add_argument('--fine', action='store_true', help='50 steps, 8K texture: 2 to 4 times longer, for a part rich in small relief'); p.add_argument('--voxels', type=int); a = p.parse_args()
+p = argparse.ArgumentParser(); p.add_argument('image', nargs='?'); p.add_argument('out', nargs='?'); p.add_argument('--check', action='store_true'); p.add_argument('--views', nargs=3, metavar=('LEFT', 'BACK', 'RIGHT'), help='three more pictures: camera on the left of the object (it looks to the left of the picture), behind, on its right; same object, same height as the front'); p.add_argument('--one-picture', metavar='WHY', help='why one picture is enough for THIS part: a claw, a weapon... never a head, a body or a statue'); p.add_argument('--seed', type=int); p.add_argument('--faces', type=int); p.add_argument('--texture', type=int); p.add_argument('--shape-only', action='store_true'); p.add_argument('--fine', action='store_true', help='50 steps, 8K texture: 2 to 4 times longer, for a part rich in small relief'); p.add_argument('--voxels', type=int); a = p.parse_args()
 for f in [a.image]*(not a.check)+(a.views or []):
-    if not os.path.isfile(f): sys.exit(f'image not found: {f}')
+    if not os.path.isfile(f or ''): sys.exit(f'image not found: {f}')
+# The choice is never silent: the author had to ask for it twice (dragon head, 2027-01-01: one picture by habit, back of the head invented, black hole at the neck)
+if a.views and a.one_picture: sys.exit('--views or --one-picture, not both')
+if not a.check and not a.views and len((a.one_picture or '').split()) < 3: sys.exit('ONE PICTURE OR FOUR? Head, body, statue, anything seen from the side or behind, anything whose join with another part stays visible (neck, torso, tail): four, --views left.png back.png right.png. Claw, hand, weapon, small part: --one-picture "why one is enough", in three words or more. Table: references/pixal3d.md')
 if not os.path.exists(os.path.join(D, 'models.ok')): sys.exit(f'Pixal3D is not installed in {D}: bash install.sh, next to this file (ask the user first)')
 if not a.check:
     if not a.out: p.error('a picture and a .glb to write are needed')

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.11.0 (2027-01-01)
+Une image ou quatre : la règle est maintenant imposée.
+- **`pixal.py` refuse de démarrer** sans `--views` (quatre images) ou `--one-picture "pourquoi une suffit"`. L'étape 5 de `job.py` demande ce choix pour chaque partie. La règle était écrite, mais rien n'obligeait à la suivre : la tête d'un dragon a été faite avec une image, et l'auteur a vu le défaut au cou.
+- **Quatre images aussi pour toute partie dont la jonction reste visible**, dessinée avec un morceau de ce qui la touche (une tête avec son cou).
+- **Dragon long au corps fait par le code** : sept défauts de liaison et leur correction dans `references/animal.md`, dont la peau du corps peinte aussi sur le cou pour que les écailles traversent la jonction.
+- `SKILL.md` renvoie vers `forge3d-colab`, facultatif, pour les calculs sur Google Colab.
+
 ## v1.10.0 (2026-12-26)
 Gemini découpe et soude, Claude et Codex vérifient.
 - **Gemini écrit le plan de découpe et soude les membres ; Claude vérifie avec Codex** (choix de l'auteur, qui le trouve meilleur sur ces deux points ; pas de test mesuré). Méthode et demandes prêtes à copier : `references/part-by-part.md` et `references/ask-agy.md`.

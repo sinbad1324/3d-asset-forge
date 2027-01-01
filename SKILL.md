@@ -41,6 +41,7 @@ Each line was learned because the USER saw the problem first. Make one todo per 
 | 9 | **They are on their phone**: one private page, updated at the SAME link, tested at phone size; say what changed and what is still bad | the link (no tool to publish: the path of the page) |
 | 10 | **A defect they report becomes an automatic check** that refuses the old version, and a line in `references/` | the new test in `smoke_test.py` |
 | 11 | **One animal, not a puzzle**: same palette, same scales, joints that flow. Assemble early, look at the whole before retouching a part | the whole at the angle of the picture, plus a view from behind (`references/animal.md`) |
+| 12 | **One picture or four: decided for EACH part, with the table of `references/pixal3d.md`, and told to the user before generating.** Head, body, statue, anything seen from the side or behind, anything whose join stays visible: FOUR. Claw, hand, weapon: one. Hunyuan3D takes one picture only: a part that needs four goes to Pixal3D. They caught it on the dragon (2027-01-01): "you never respect this rule" | `pixal.py` and step 5 of `job.py` refuse without it |
 
 ## Roles
 | Who | Does |
@@ -60,6 +61,7 @@ The chef is **Claude Opus 5.6** in the author's sessions (`/model`), not Opus 5.
 Blender works WITHOUT its window (`blender -b --python script.py`): never open the window on the user's PC unless they ask (the author said no, 2026-12-24). They never see it run, so say what it did: assembly, retouches, colours, renders, rig, walk.
 
 GPU: Pixal3D, Hunyuan3D, UniRig, Kimodo, P3-SAM and `picture.py` NEVER run at the same time (16 GB). Check `nvidia-smi` before each: another session may be using the card.
+**These AIs can also run on the user's Google Colab machine** (optional): if the skill `forge3d-colab` is installed, load it at the start of every job and before each AI call. It says when to use Colab instead of this PC and gives the command that replaces each script. Everything else in this file stays the same: steps, pictures judged by the user, checks.
 
 ## Calling agy (exact)
 Models, ALWAYS medium (the user, 2026-12-23): `gemini-4-neon-medium` (critique, rig, QA, colour, rescue, images), `gemini-4-carbon-medium` (lead, diagnosis, final review).

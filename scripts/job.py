@@ -10,7 +10,7 @@ STEPS = [('Brief: object, route, target, budget, animations', 'the brief, as a n
  ('Every picture opened at full size, analysis written', 'proportions, hidden sides, what must move', 'references/reconstruction.md, A'),
  ('List of the parts: head apart, repeated parts grouped, flat parts marked', 'the list with the number of copies', 'references/part-by-part.md'),
  ('Cutting plan WRITTEN by agy, checked by the chef and Codex; more than 3 parts: shown to the user', 'the plan of agy, what Codex said, what was changed', 'references/part-by-part.md, "Who plans, who joins, who checks"'),
- ('Picture of each part: restored by Gemini, or prompts given to the user', 'the files, neutral light, no coloured reflection; the user makes them? another AI still looks at them', 'references/reconstruction.md, C'),
+ ('Picture of each part: restored by Gemini, or prompts given to the user', 'for EACH part "1 picture" or "4 pictures" and why (table of references/pixal3d.md), the files, neutral light, no coloured reflection; the user makes them? another AI still looks at them', 'references/reconstruction.md, C'),
  ('THE USER accepted the pictures', 'their own words, or "they sent the pictures themselves"', 'SKILL.md, RULE 2 line 8'),
  ('Parts generated one at a time, flat parts cut out', 'the files', 'references/hunyuan3d.md'),
  ('Each part checked from five sides next to its picture, agy asked', 'the sheets of qa/views.py, what agy said', 'references/reconstruction.md, D'),
@@ -63,6 +63,7 @@ def main(a):
         if len(why) < 8: sys.exit(f'a proof is needed: {STEPS[n-1][1]}' if a[0] == 'done' else 'say why')
         if a[0] == 'done' and n in ASK and not re.search(r'agy|gemini|neon|carbon|codex|gpt|asked claude|sub-?agent', why, re.I): sys.exit('another AI must be asked here (agy, else "Codex", "asked Claude" or a "sub-agent" with a fresh context): write its name and what it said')
         if a[0] == 'done' and n in CHECK and not re.search(r'codex|gpt|asked claude|sub-?agent', why, re.I): sys.exit('agy wrote it, who checked it? Codex (else a "sub-agent" with a fresh context): write its name and what it said')
+        if a[0] == 'done' and n == 5 and not re.search(r'\b(1|one|une|4|four|quatre)[ -](\w+ )?(image|picture|photo|view|vue)', why, re.I): sys.exit('one picture or four? write for each part "1 picture" or "4 pictures", and why: head, body, anything seen from behind or whose join stays visible = 4 (references/pixal3d.md)')
         lost = [m[0] for m in re.finditer(r'[^\s,;"\'`\[\]*]+\.(?:glb|png|jpg|json|fbx|html)\b', why) if '://' not in m[0] and not exists(why, m.end(), d)]
         if lost and a[0] == 'done': sys.exit(f'file not found: {lost[0]} (a file that does not exist yet: write its name without the ending)')
         write(d, put(s, rf'^- \[ \] {n}\. .*$', lambda m: m.replace('[ ]', '[x]', 1)+f'\n  - {now}, {"proof" if a[0] == "done" else "SKIPPED"}: {why}'))

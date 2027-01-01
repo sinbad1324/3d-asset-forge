@@ -55,6 +55,19 @@ Unit = height of the generated model, ground at 0, looks at +X. **To measure**: 
 | Sharpening blunt spikes by pulling their points | crumpled leaves: 218 "tips" found for about 40 spikes | not solved; do not ship. To try: a cone on each spike, as for the claws |
 | Stretching the neck through its spikes | first one lump, then two long threads | move a spike in one piece with its foot: tried once together with the sharpening above, not judged alone |
 
+## A long body made by code (Chinese dragon, snake), head and legs apart
+Learnt on the ink dragon of 2027-01-01, accepted after two refusals of the joins ("the join is not smooth", "bad join"). The body is a tube that follows a path; only the head and ONE leg are generated.
+| Defect | Cause | What worked |
+|---|---|---|
+| Black hole, broken line at the neck | head from one picture, its neck cut off, then stuck on | head generated **with its neck, four pictures**. Delete the cap of the neck, make its end round at the radius of the body, then narrow it (x1.05 to x0.78) so that it slides UNDER the skin of the tube. The two overlap: the tube starts a little before the end of the neck, hidden inside it while the neck is wider, and comes out where the neck becomes thinner |
+| Join hidden with rows of hair | hiding is not joining | remove them once the real join is made |
+| Head grey, body black | two sources, two blacks | measure the median colour of the bare neck, give it to the body; halve the light greys of the hair |
+| Smooth neck, scaled body | two skins | one skin drawn by script, repeating without a seam, then **the skin of the body painted on the neck and the shoulders too**: for each point of their picture, distance behind the head and angle around the axis give the same place in the skin of the body. Scales and veins cross the join, which can no longer be seen. Same number of repeats on both, checked by an assert |
+| Legs planted like sticks | as thick at the top as at the knee | widen the top third (x1.55 across, x2 along the body) and sink it in the flank |
+| Angular bends, fake "cap" behind the head | the path turned tighter than the body is wide, with hidden corners (a `max` or a `clip` in its formula) | smooth formula, and a check: smallest radius of the path > 1.6 x radius of the body |
+| "The colours are not vivid enough" | gold darkened by shadow, pink veins | saturate only what is already coloured (gold, eyes, mouth), teeth and black untouched, a little light of its own on the gold |
+Show the page only after the 4 close views: front three-quarter, behind, and two from above. The defects of the joins are seen from above and behind, never from the front.
+
 ## Still not good on the accepted dragon
 Spikes a little blunt; 2 or 3 spikes on the neck instead of about 6; blotches under the tip of the tail; scales are flat cells with relief, not overlapping ones; the sides not shown by the picture are guessed.
 Gemini Neon, before the longer neck and bigger claws: coherence 7/10, detail 6.5/10. It asked to erase the ribs: refused, they are on the picture.
